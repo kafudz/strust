@@ -1,0 +1,326 @@
+use std::collections::VecDeque;
+use std::ffi::OsString;
+use std::io::{Read, Write};
+use std::sync::{Arc, Condvar, Mutex};
+use std::thread;
+
+use portable_pty::{native_pty_system, ChildKiller, CommandBuilder, MasterPty, PtySize};
+use winit::event_loop::EventLoopProxy;
+
+use crate::config;
+
+#[derive(Debug)]
+pub enum UiEvent {
+    PtyOutputReady,
+    PtyExit(String),
+}
+
+#[derive(Default)]
+struct OutputState {
+    queue: VecDeque<Vec<u8>>,
+    queued_bytes: usize,
+    wake_queued: bool,
+    closed: bool,
+}
+
+type SharedOutput = Arc<(Mutex<OutputState>, Condvar)>;
+
+const MAX_OUTPUT_CHUNK_BYTES: usize = 8 * 1024;
+
+/// Coalesces short PTY reads to keep VecDeque node and allocation overhead
+/// bounded as well as the total payload bytes.
+fn enqueue_output_chunk(state: &mut OutputState, bytes: &[u8]) {
+    let can_append = state
+        .queue
+        .back()
+        .map(|chunk| chunk.len().saturating_add(bytes.len()) <= MAX_OUTPUT_CHUNK_BYTES)
+        .unwrap_or(false);
+    if can_append {
+        if let Some(chunk) = state.queue.back_mut() {
+            chunk.extend_from_slice(bytes);
+        }
+    } else {
+        state.queue.push_back(bytes.to_vec());
+    }
+    state.queued_bytes = state.queued_bytes.saturating_add(bytes.len());
+}
+
+fn close_output(output: &SharedOutput) {
+    let (lock, space_available) = &**output;
+    let mut state = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    state.closed = true;
+    space_available.notify_all();
+}
+
+#[derive(Default)]
+struct InputState {
+    queue: VecDeque<Vec<u8>>,
+    queued_bytes: usize,
+    closed: bool,
+}
+
+type SharedInput = Arc<(Mutex<InputState>, Condvar)>;
+
+/// Tries to enqueue one input chunk without ever blocking. Returns false
+/// (chunk dropped) when the backlog bound would be exceeded or the queue
+/// is closed.
+fn enqueue_input_chunk(state: &mut InputState, bytes: &[u8]) -> bool {
+    if state.closed
+        || state.queued_bytes.saturating_add(bytes.len()) > config::MAX_INPUT_QUEUE_BYTES
+    {
+        return false;
+    }
+    state.queue.push_back(bytes.to_vec());
+    state.queued_bytes = state.queued_bytes.saturating_add(bytes.len());
+    true
+}
+
+fn close_input(input: &SharedInput) {
+    let (lock, data_available) = &**input;
+    let mut state = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    state.closed = true;
+    data_available.notify_all();
+}
+
+/// Owns the PTY master and a bounded writer queue. The read and child-wait
+/// operations run on dedicated threads, never on the window/event thread.
+pub struct PtySession {
+    master: Box<dyn MasterPty + Send>,
+    input: SharedInput,
+    killer: Box<dyn ChildKiller + Send + Sync>,
+    output: SharedOutput,
+}
+
+impl PtySession {
+    pub fn spawn(
+        program: OsString,
+        args: Vec<OsString>,
+        cols: usize,
+        rows: usize,
+        proxy: EventLoopProxy<UiEvent>,
+        io_log: Option<Box<dyn Write + Send>>,
+    ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
+        let pty_system = native_pty_system();
+        let pair = pty_system.openpty(PtySize {
+            rows: rows.clamp(2, config::MAX_ROWS) as u16,
+            cols: cols.clamp(2, config::MAX_COLS) as u16,
+            pixel_width: 0,
+            pixel_height: 0,
+        })?;
+
+        let mut command = CommandBuilder::new(program);
+        command.args(args);
+        command.env("TERM", config::TERM);
+        command.env("COLORTERM", "truecolor");
+
+        let mut reader = pair.master.try_clone_reader()?;
+        let writer = pair.master.take_writer()?;
+        let mut child = pair.slave.spawn_command(command)?;
+        let mut killer = child.clone_killer();
+        drop(pair.slave);
+
+        let output: SharedOutput = Arc::new((Mutex::new(OutputState::default()), Condvar::new()));
+        let input: SharedInput = Arc::new((Mutex::new(InputState::default()), Condvar::new()));
+        let writer_input = Arc::clone(&input);
+        if let Err(error) = thread::Builder::new()
+            .name("st-rs-pty-writer".to_owned())
+            .spawn(move || {
+                let mut writer = writer;
+                let (lock, data_available) = &*writer_input;
+                loop {
+                    let chunk = {
+                        let mut state =
+                            lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                        loop {
+                            if let Some(chunk) = state.queue.pop_front() {
+                                state.queued_bytes = state.queued_bytes.saturating_sub(chunk.len());
+                                break chunk;
+                            }
+                            if state.closed {
+                                return;
+                            }
+                            state = data_available
+                                .wait(state)
+                                .unwrap_or_else(|poisoned| poisoned.into_inner());
+                        }
+                    };
+                    if writer.write_all(&chunk).is_err() {
+                        break;
+                    }
+                }
+            })
+        {
+            let _ = killer.kill();
+            return Err(Box::new(error));
+        }
+
+        let read_proxy = proxy.clone();
+        let reader_output = Arc::clone(&output);
+        if let Err(error) = thread::Builder::new()
+            .name("st-rs-pty-reader".to_owned())
+            .spawn(move || {
+                let mut buffer = [0_u8; MAX_OUTPUT_CHUNK_BYTES];
+                // st `-o`: copy everything the child prints to a file or stdout.
+                let mut io_log = io_log;
+                loop {
+                    let size = match reader.read(&mut buffer) {
+                        Ok(0) => break,
+                        Ok(size) => size,
+                        Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+                        Err(_) => break,
+                    };
+
+                    if let Some(log) = io_log.as_mut() {
+                        if log
+                            .write_all(&buffer[..size])
+                            .and_then(|()| log.flush())
+                            .is_err()
+                        {
+                            io_log = None;
+                        }
+                    }
+
+                    let (lock, space_available) = &*reader_output;
+                    let mut state = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+                    while !state.closed
+                        && state.queued_bytes.saturating_add(size) > config::MAX_OUTPUT_QUEUE_BYTES
+                    {
+                        state = space_available
+                            .wait(state)
+                            .unwrap_or_else(|poisoned| poisoned.into_inner());
+                    }
+                    if state.closed {
+                        break;
+                    }
+
+                    enqueue_output_chunk(&mut state, &buffer[..size]);
+                    if !state.wake_queued {
+                        state.wake_queued = true;
+                        if read_proxy.send_event(UiEvent::PtyOutputReady).is_err() {
+                            state.closed = true;
+                            space_available.notify_all();
+                            break;
+                        }
+                    }
+                }
+            })
+        {
+            let _ = killer.kill();
+            return Err(Box::new(error));
+        }
+
+        if let Err(error) = thread::Builder::new()
+            .name("st-rs-child-wait".to_owned())
+            .spawn(move || {
+                let result = child.wait();
+                let status = match result {
+                    Ok(status) => format!("process exited: {status:?}"),
+                    Err(error) => format!("process wait failed: {error}"),
+                };
+                let _ = proxy.send_event(UiEvent::PtyExit(status));
+            })
+        {
+            close_output(&output);
+            let _ = killer.kill();
+            return Err(Box::new(error));
+        }
+
+        Ok(Self {
+            master: pair.master,
+            input,
+            killer,
+            output,
+        })
+    }
+
+    pub fn take_output(&self) -> Vec<Vec<u8>> {
+        let (lock, space_available) = &*self.output;
+        let mut state = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let chunks = state.queue.drain(..).collect();
+        state.queued_bytes = 0;
+        state.wake_queued = false;
+        space_available.notify_all();
+        chunks
+    }
+
+    /// Enqueues input for the writer thread. Never blocks the caller (the
+    /// event thread): when the backlog bound is reached (child not reading
+    /// stdin), further input is dropped and reported once per call.
+    /// Returns the number of dropped bytes so callers can surface it.
+    pub fn write(&self, bytes: Vec<u8>) -> usize {
+        let (lock, data_available) = &*self.input;
+        let mut state = lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut dropped = 0usize;
+        for chunk in bytes.chunks(config::MAX_INPUT_CHUNK) {
+            if !enqueue_input_chunk(&mut state, chunk) {
+                dropped = dropped.saturating_add(chunk.len());
+            }
+        }
+        drop(state);
+        data_available.notify_all();
+        if dropped > 0 {
+            eprintln!(
+                "st-rs: PTY input queue full ({} bytes queued); dropped {dropped} bytes — child not reading stdin?",
+                config::MAX_INPUT_QUEUE_BYTES
+            );
+        }
+        dropped
+    }
+
+    pub fn resize(&self, cols: usize, rows: usize, pixel_width: u32, pixel_height: u32) {
+        let _ = self.master.resize(PtySize {
+            rows: rows.clamp(2, config::MAX_ROWS) as u16,
+            cols: cols.clamp(2, config::MAX_COLS) as u16,
+            pixel_width: pixel_width.min(u16::MAX as u32) as u16,
+            pixel_height: pixel_height.min(u16::MAX as u32) as u16,
+        });
+    }
+
+    pub fn terminate(&mut self) {
+        close_input(&self.input);
+        let _ = self.killer.kill();
+    }
+}
+
+impl Drop for PtySession {
+    fn drop(&mut self) {
+        close_output(&self.output);
+        self.terminate();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn input_queue_drops_instead_of_exceeding_the_backlog_bound() {
+        // The event thread must never block on a full input queue (a child
+        // that stops reading stdin used to freeze the window).
+        let mut state = InputState::default();
+        let chunk = vec![b'x'; config::MAX_INPUT_CHUNK];
+        let mut accepted = 0usize;
+        while enqueue_input_chunk(&mut state, &chunk) {
+            accepted += 1;
+        }
+        assert!(accepted > 1);
+        assert!(state.queued_bytes <= config::MAX_INPUT_QUEUE_BYTES);
+        // Closed queue accepts nothing.
+        state.closed = true;
+        assert!(!enqueue_input_chunk(&mut state, b"y"));
+    }
+
+    #[test]
+    fn output_queue_coalesces_small_reads_within_chunk_limit() {
+        let mut state = OutputState::default();
+        for _ in 0..(MAX_OUTPUT_CHUNK_BYTES * 2) {
+            enqueue_output_chunk(&mut state, b"x");
+        }
+        assert_eq!(state.queued_bytes, MAX_OUTPUT_CHUNK_BYTES * 2);
+        assert_eq!(state.queue.len(), 2);
+        assert!(state
+            .queue
+            .iter()
+            .all(|chunk| chunk.len() <= MAX_OUTPUT_CHUNK_BYTES));
+    }
+}

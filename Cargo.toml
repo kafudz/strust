@@ -1,0 +1,45 @@
+[package]
+name = "st-rs"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.82"
+description = "A small Rust terminal emulator inspired by suckless st (no unsafe code in this crate)"
+license = "MIT"
+
+[features]
+default = []
+# Enables renderer timing and bounded-cache hit/eviction statistics. Disabled
+# in normal builds so the default render loop does not call the clock or count.
+renderer-profile = []
+
+[[bin]]
+name = "st-rs"
+path = "src/main.rs"
+
+[dependencies]
+arboard = { version = "3.7.0", default-features = false, features = ["wayland-data-control"] }
+fontdue = "0.9.4"
+portable-pty = "0.9.0"
+softbuffer = "0.4.8"
+unicode-width = "0.2"
+unicode-segmentation = "1.12.0"
+rustybuzz = "0.20.1"
+swash = "0.2.10"
+ttf-parser = { version = "0.25", features = ["variable-fonts"] }
+winit = "0.30.13"
+x11rb = "0.13"
+libc = "0.2"
+
+[dev-dependencies]
+portable-pty = "0.9.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+# NOTE: panic = "unwind" (the default) is deliberate: the app catches panics
+# at the parser and renderer boundaries, so a malformed escape sequence or
+# drawing bug degrades instead of aborting the whole session.
+strip = true
+
+[profile.dev]
+opt-level = 1

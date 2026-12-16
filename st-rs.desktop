@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=st-rs
+GenericName=Terminal Emulator
+Comment=A small, memory-safe terminal emulator ported from suckless st
+Exec=st-rs
+Icon=st-rs
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;prompt;
+StartupNotify=true
+StartupWMClass=st-rs

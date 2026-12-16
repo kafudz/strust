@@ -1,0 +1,10 @@
+/home/koi/Codeberg/st-rs/fuzz/target/x86_64-unknown-linux-gnu/release/build/owned_ttf_parser/1102383e29f94555/out/owned_ttf_parser-1102383e29f94555.d: /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/lib.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/convert.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/owned.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/preparse.rs
+
+/home/koi/Codeberg/st-rs/fuzz/target/x86_64-unknown-linux-gnu/release/build/owned_ttf_parser/1102383e29f94555/out/libowned_ttf_parser-1102383e29f94555.rlib: /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/lib.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/convert.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/owned.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/preparse.rs
+
+/home/koi/Codeberg/st-rs/fuzz/target/x86_64-unknown-linux-gnu/release/build/owned_ttf_parser/1102383e29f94555/out/libowned_ttf_parser-1102383e29f94555.rmeta: /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/lib.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/convert.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/owned.rs /home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/preparse.rs
+
+/home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/lib.rs:
+/home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/convert.rs:
+/home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/owned.rs:
+/home/koi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/owned_ttf_parser-0.25.3/src/preparse.rs:
