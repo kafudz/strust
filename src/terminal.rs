@@ -348,7 +348,7 @@ impl Terminal {
     }
 
     /// Drains spooled printer output for the app to write to the printer
-    /// file (`ST_RS_PRINTER_FILE`, default `/tmp/Strust-printer.log`).
+    /// file (`STRUST_PRINTER_FILE`, default `/tmp/strust-printer.log`).
     pub fn take_printer_output(&mut self) -> String {
         std::mem::take(&mut self.printer.output)
     }

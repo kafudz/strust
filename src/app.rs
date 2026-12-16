@@ -49,7 +49,7 @@ enum ClipboardShortcut {
 
 impl Osc52Policy {
     fn from_environment() -> Self {
-        match config::env_first(&["STRUST_OSC52", "ST_RS_OSC52", "ST_RUST_OSC52"]).as_deref() {
+        match config::env_first(&["STRUST_OSC52"]).as_deref() {
             Some("write") => Self::Write,
             Some("read-write") => Self::ReadWrite,
             _ => Self::Disabled,
@@ -271,7 +271,7 @@ impl StrustApp {
         let dropped = self.pty.write(bytes);
         if dropped > 0 {
             self.alert_title(format!(
-                "Strust: dropped {dropped} input bytes (child not reading stdin)"
+                "strust: dropped {dropped} input bytes (child not reading stdin)"
             ));
         }
     }

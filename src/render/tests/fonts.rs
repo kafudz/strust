@@ -163,7 +163,7 @@ fn nerd_font_discovery_finds_nested_user_font_directories() {
         .unwrap_or_default()
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "Strust-font-discovery-{}-{nonce}",
+        "strust-font-discovery-{}-{nonce}",
         std::process::id()
     ));
     let nested = root.join("patched").join("nerd-fonts");

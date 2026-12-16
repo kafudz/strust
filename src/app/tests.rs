@@ -356,7 +356,7 @@ fn title_alert_expires_without_clobbering_terminal_title() {
     let mut terminal = Terminal::new(80, 24);
     terminal.set_title("shell-title");
     let mut alert: Option<(String, Instant)> =
-        Some(("Strust: dropped 3 input bytes".into(), Instant::now()));
+        Some(("strust: dropped 3 input bytes".into(), Instant::now()));
     // Expired (until == now): dropped immediately, real title intact.
     expire_title_alert(&mut alert);
     assert!(alert.is_none());
@@ -364,14 +364,14 @@ fn title_alert_expires_without_clobbering_terminal_title() {
     // Unexpired alert: effective display is the alert; the terminal's
     // stored title tracks child updates meanwhile.
     let mut alert: Option<(String, Instant)> = Some((
-        "Strust: dropped 3 input bytes".into(),
+        "strust: dropped 3 input bytes".into(),
         Instant::now() + Duration::from_secs(3),
     ));
     expire_title_alert(&mut alert);
     assert!(alert.is_some());
     terminal.set_title("new-prompt");
     // Force expiry and confirm the child's latest title is restored.
-    alert = Some(("Strust: dropped 3 input bytes".into(), Instant::now()));
+    alert = Some(("strust: dropped 3 input bytes".into(), Instant::now()));
     expire_title_alert(&mut alert);
     assert!(alert.is_none());
     assert_eq!(terminal.title(), "new-prompt");

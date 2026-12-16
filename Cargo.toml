@@ -13,7 +13,7 @@ default = []
 renderer-profile = []
 
 [[bin]]
-name = "Strust"
+name = "strust"
 path = "src/main.rs"
 
 [dependencies]

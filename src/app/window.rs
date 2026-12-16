@@ -11,7 +11,7 @@ impl StrustApp {
             Ok(false) => return,
             Ok(true) => {}
             Err(error) => {
-                eprintln!("Strust: could not change font size: {error}");
+                eprintln!("strust: could not change font size: {error}");
                 return;
             }
         }
@@ -77,7 +77,7 @@ impl StrustApp {
         let mut buffer = match surface.buffer_mut() {
             Ok(buffer) => buffer,
             Err(error) => {
-                eprintln!("Strust: could not acquire render buffer: {error}");
+                eprintln!("strust: could not acquire render buffer: {error}");
                 return;
             }
         };
@@ -112,7 +112,7 @@ impl StrustApp {
             // silently degrade. The session survives; the defect is filed
             // via this message (payload includes the panic location text).
             eprintln!(
-                "Strust: PANIC in renderer (frame skipped, session kept alive): {}",
+                "strust: PANIC in renderer (frame skipped, session kept alive): {}",
                 panic_payload(&payload)
             );
         }
@@ -145,7 +145,7 @@ impl StrustApp {
             buffer.present()
         };
         if let Err(error) = presented {
-            eprintln!("Strust: could not present frame: {error}");
+            eprintln!("strust: could not present frame: {error}");
         }
     }
 
@@ -248,7 +248,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(error) => {
-                eprintln!("Strust: could not create window: {error}");
+                eprintln!("strust: could not create window: {error}");
                 event_loop.exit();
                 return;
             }
@@ -257,7 +257,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
         let mut surface = match Surface::new(&self.context, window.clone()) {
             Ok(surface) => surface,
             Err(error) => {
-                eprintln!("Strust: could not create software surface: {error}");
+                eprintln!("strust: could not create software surface: {error}");
                 event_loop.exit();
                 return;
             }
@@ -268,7 +268,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
             (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
         {
             if let Err(error) = surface.resize(width, height) {
-                eprintln!("Strust: could not size software surface: {error}");
+                eprintln!("strust: could not size software surface: {error}");
             }
         }
         self.sync_size(size.width, size.height);
@@ -302,7 +302,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
                         (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
                     {
                         if let Err(error) = surface.resize(width, height) {
-                            eprintln!("Strust: surface resize failed: {error}");
+                            eprintln!("strust: surface resize failed: {error}");
                         }
                     }
                 }
@@ -457,11 +457,11 @@ impl ApplicationHandler<UiEvent> for StrustApp {
                     }));
                     if let Err(payload) = result {
                         eprintln!(
-                            "Strust: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
+                            "strust: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
                             panic_payload(&payload)
                         );
                         self.alert_title(
-                            "Strust: recovered from parser panic (see stderr)".to_owned(),
+                            "strust: recovered from parser panic (see stderr)".to_owned(),
                         );
                     }
                     self.send_responses();
@@ -576,7 +576,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
         self.pty.terminate();
         if let Some(message) = &self.exit_message {
-            eprintln!("Strust: {message}");
+            eprintln!("strust: {message}");
         }
     }
 }

@@ -1,5 +1,5 @@
 //! User-facing defaults migrated from the supplied `st` configuration.
-pub const APP_NAME: &str = "Strust";
+pub const APP_NAME: &str = "strust";
 pub const TERM: &str = "strust-256color";
 pub const DEFAULT_SHELL: &str = "/bin/sh";
 pub const DEFAULT_COLS: usize = 80;
@@ -15,9 +15,9 @@ pub const MAX_FONT_SIZE: f32 = 32.0;
 pub const FONT_SIZE_STEP: f32 = 1.0;
 pub const CURSOR_BLINK_INTERVAL_MS: u64 = 500;
 
-/// First set environment variable among `names` (new `STRUST_*` name first,
-/// legacy `ST_RS_*` and `ST_RUST_*` as fallbacks), so renamed settings keep working for
-/// existing shell configurations.
+/// First set environment variable among `names`. Call sites pass the
+/// `STRUST_*` spelling only; the former `ST_RS_*`/`ST_RUST_*` names are
+/// no longer read.
 pub fn env_first(names: &[&str]) -> Option<String> {
     names.iter().find_map(|name| std::env::var(name).ok())
 }
@@ -31,7 +31,7 @@ pub fn env_first_os(names: &[&str]) -> Option<std::ffi::OsString> {
 pub const MIN_FRAME_INTERVAL_MS: u64 = 16;
 pub const TAB_WIDTH: usize = 8;
 /// st's `worddelimiters`: characters that act as word separators for
-/// double-click selection. `STRUST_WORD_DELIMITERS` (legacy `ST_RS_*`/`ST_RUST_*` also accepted) overrides at runtime.
+/// double-click selection. `STRUST_WORD_DELIMITERS`  overrides at runtime.
 pub const WORD_DELIMITERS: &str = " !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 /// st: doubleclicktimeout / tripleclicktimeout.
 pub const DOUBLE_CLICK_TIMEOUT_MS: u64 = 300;
@@ -90,7 +90,7 @@ pub const MAX_SIXEL_PAYLOAD_BYTES: usize = 256 * 1024;
 pub const MAX_SIXEL_DIMENSION: usize = 1024;
 pub const MAX_SIXEL_PIXELS: usize = 512 * 512;
 pub const MAX_SIXEL_IMAGES: usize = 4;
-/// Bounds for `STRUST_KEYMAP` (legacy `ST_RS_*`/`ST_RUST_*` also accepted) entries (key-remap config).
+/// Bounds for `STRUST_KEYMAP`  entries (key-remap config).
 pub const MAX_KEY_REMAPS: usize = 64;
 pub const MAX_KEY_REMAP_BYTES: usize = 64;
 pub const MAX_CSI_VALUE: u16 = 65_535;

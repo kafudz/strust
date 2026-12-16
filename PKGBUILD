@@ -50,7 +50,7 @@ check() {
 
 package() {
   cd "$pkgname"
-  install -Dm755 "target/release/Strust" "$pkgdir/usr/bin/Strust"
+  install -Dm755 "target/release/strust" "$pkgdir/usr/bin/strust"
 
   # terminfo entries (strust, strust-256color;legacy st-rs aliases)
   install -dm755 "$pkgdir/usr/share/terminfo"
@@ -59,7 +59,7 @@ package() {
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 
-  # Desktop entry and icon so application launchers detect Strust.
-  install -Dm644 Strust.desktop "$pkgdir/usr/share/applications/Strust.desktop"
-  install -Dm644 icons/Strust.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/Strust.svg"
+  # Desktop entry and icon so application launchers detect strust.
+  install -Dm644 strust.desktop "$pkgdir/usr/share/applications/strust.desktop"
+  install -Dm644 icons/strust.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/strust.svg"
 }

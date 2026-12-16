@@ -129,7 +129,7 @@ impl StrustApp {
             }
         }
 
-        // Configured key remaps (ST_RS_KEYMAP) run after the built-in
+        // Configured key remaps (STRUST_KEYMAP) run after the built-in
         // shortcuts above, so copy/paste/zoom/scroll always win.
         let remapped = remapped_key_bytes(&event, self.modifiers);
         self.selection = None;
@@ -457,7 +457,7 @@ pub(super) fn block_selection_requested(modifiers: ModifiersState) -> bool {
     modifiers.alt_key() || (modifiers.control_key() && modifiers.shift_key())
 }
 
-/// Key-remap configuration (`STRUST_KEYMAP` (legacy `ST_RS_*`/`ST_RUST_*` also accepted)): `;`-separated
+/// Key-remap configuration (`STRUST_KEYMAP` ): `;`-separated
 /// `Key=sequence` entries, where Key is a named key (`F9`, `PageDown`,
 /// `Delete`, ...) or a single character, and sequence supports the escapes
 /// `\e \n \r \t \0 \\ \xNN`. Named-key remaps apply with any modifiers;
@@ -468,7 +468,7 @@ pub(super) fn key_remaps() -> &'static std::collections::HashMap<String, Vec<u8>
     static CACHE: std::sync::OnceLock<std::collections::HashMap<String, Vec<u8>>> =
         std::sync::OnceLock::new();
     CACHE.get_or_init(|| {
-        config::env_first(&["STRUST_KEYMAP", "ST_RS_KEYMAP", "ST_RUST_KEYMAP"])
+        config::env_first(&["STRUST_KEYMAP"])
             .map(|spec| parse_key_remaps(&spec))
             .unwrap_or_default()
     })

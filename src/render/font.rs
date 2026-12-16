@@ -47,7 +47,7 @@ impl CjkFontFace {
 
 /// Hinted rasterization by scalar. Missing scalars render glyph 0
 /// (`.notdef`) rather than being delegated to another rasterizer.
-/// Swash is the only rasterizer in Strust; fontdue is retained solely for
+/// Swash is the only rasterizer in strust; fontdue is retained solely for
 /// font parsing/metrics (`has_glyph`, advances, line metrics). When swash
 /// cannot produce a mask for a glyph the font actually has (color,
 /// bitmap or oversized outlines), the result is a visible `.notdef`
@@ -290,11 +290,7 @@ pub(super) fn cjk_collection_index_for_locale(locale: &str) -> u32 {
 }
 
 pub(super) fn selected_cjk_collection_index() -> u32 {
-    if let Some(region) = config::env_first_os(&[
-        "STRUST_CJK_REGION",
-        "ST_RS_CJK_REGION",
-        "ST_RUST_CJK_REGION",
-    ]) {
+    if let Some(region) = config::env_first_os(&["STRUST_CJK_REGION"]) {
         if let Some(index) = region.to_str().and_then(cjk_collection_index_from_region) {
             return index;
         }
@@ -319,9 +315,7 @@ pub(super) fn find_cjk_font_paths(region_index: u32) -> Vec<PathBuf> {
             .saturating_add(1),
     );
 
-    if let Some(path) =
-        config::env_first_os(&["STRUST_CJK_FONT", "ST_RS_CJK_FONT", "ST_RUST_CJK_FONT"])
-    {
+    if let Some(path) = config::env_first_os(&["STRUST_CJK_FONT"]) {
         let path = PathBuf::from(path);
         if path.as_os_str().as_encoded_bytes().len() <= config::MAX_CJK_FONT_PATH_BYTES {
             candidates.push(path);
@@ -489,11 +483,7 @@ pub(super) fn is_cjk_scalar(ch: char) -> bool {
 
 pub(super) fn find_color_emoji_fonts() -> Vec<PathBuf> {
     let mut candidates = Vec::with_capacity(config::MAX_COLOR_EMOJI_FONTS + 1);
-    if let Some(path) = config::env_first_os(&[
-        "STRUST_COLOR_EMOJI_FONT",
-        "ST_RS_COLOR_EMOJI_FONT",
-        "ST_RUST_COLOR_EMOJI_FONT",
-    ]) {
+    if let Some(path) = config::env_first_os(&["STRUST_COLOR_EMOJI_FONT"]) {
         let path = PathBuf::from(path);
         if path.as_os_str().as_encoded_bytes().len() <= config::MAX_COLOR_EMOJI_FONT_PATH_BYTES {
             candidates.push(path);
@@ -745,13 +735,10 @@ pub(super) fn load_font_face(path: PathBuf) -> Option<FontFace> {
     Some(FontFace { path, font, data })
 }
 
-/// Finds the bold face for the primary font: `ST_RS_BOLD_FONT` first, then
+/// Finds the bold face for the primary font: `STRUST_BOLD_FONT` first, then
 /// the SemiBold/Bold sibling of a `...Regular...` primary file.
 pub(super) fn load_bold_companion(regular: &std::path::Path) -> Option<FontFace> {
-    if let Some(explicit) =
-        config::env_first_os(&["STRUST_BOLD_FONT", "ST_RS_BOLD_FONT", "ST_RUST_BOLD_FONT"])
-            .map(PathBuf::from)
-    {
+    if let Some(explicit) = config::env_first_os(&["STRUST_BOLD_FONT"]).map(PathBuf::from) {
         if let Some(face) = load_font_face(explicit) {
             return Some(face);
         }
@@ -773,9 +760,9 @@ pub(super) fn find_fonts(explicit_font: Option<&std::path::Path>) -> Vec<PathBuf
     }
     let discovered = discover_nerd_fonts(&search_dirs);
 
-    let explicit_primary = explicit_font.map(PathBuf::from).or_else(|| {
-        config::env_first_os(&["STRUST_FONT", "ST_RS_FONT", "ST_RUST_FONT"]).map(PathBuf::from)
-    });
+    let explicit_primary = explicit_font
+        .map(PathBuf::from)
+        .or_else(|| config::env_first_os(&["STRUST_FONT"]).map(PathBuf::from));
     if let Some(path) = explicit_primary.filter(|path| path.is_file()) {
         candidates.push(path);
     } else if let Some(path) = config::PRIMARY_FONT_CANDIDATES
@@ -792,11 +779,7 @@ pub(super) fn find_fonts(explicit_font: Option<&std::path::Path>) -> Vec<PathBuf
         candidates.push(path);
     }
 
-    if let Some(paths) = config::env_first_os(&[
-        "STRUST_FALLBACK_FONTS",
-        "ST_RS_FALLBACK_FONTS",
-        "ST_RUST_FALLBACK_FONTS",
-    ]) {
+    if let Some(paths) = config::env_first_os(&["STRUST_FALLBACK_FONTS"]) {
         candidates
             .extend(std::env::split_paths(&paths).take(config::MAX_DISCOVERED_FONT_CANDIDATES));
     }

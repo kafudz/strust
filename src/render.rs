@@ -250,11 +250,11 @@ impl RendererProfile {
             .saturating_add(self.color_glyph_misses)
             .max(1);
         eprintln!(
-            "Strust profile ({reason}): frames={frames}, render_avg={average_us}us, render_max={max_us}us, cells={}, shaped_runs={}, fallback_runs={}",
+            "strust profile ({reason}): frames={frames}, render_avg={average_us}us, render_max={max_us}us, cells={}, shaped_runs={}, fallback_runs={}",
             self.rendered_cells, self.shaped_runs, self.fallback_runs
         );
         eprintln!(
-            "Strust profile caches: glyph_hit={:.1}% ({}/{}), shaped_hit={:.1}% ({}/{}), CJK_hit={:.1}% ({}/{}), color_glyph_hit={:.1}% ({}/{}), color_shape_hit={:.1}% ({}/{}), evictions glyph={} shaped={} CJK={} color={}",
+            "strust profile caches: glyph_hit={:.1}% ({}/{}), shaped_hit={:.1}% ({}/{}), CJK_hit={:.1}% ({}/{}), color_glyph_hit={:.1}% ({}/{}), color_shape_hit={:.1}% ({}/{}), evictions glyph={} shaped={} CJK={} color={}",
             self.glyph_hits as f64 * 100.0 / glyph_lookups as f64,
             self.glyph_hits, glyph_lookups,
             self.shaped_hits as f64 * 100.0 / shaped_lookups as f64,
@@ -270,7 +270,7 @@ impl RendererProfile {
         );
         if self.cjk_negative_hits > 0 {
             eprintln!(
-                "Strust profile CJK negative-cache hits={}",
+                "strust profile CJK negative-cache hits={}",
                 self.cjk_negative_hits
             );
         }
@@ -349,7 +349,7 @@ impl Renderer {
         if font_paths.is_empty() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
-                "No supported TTF font found. Install JetBrainsMono Nerd Font, DejaVu Sans Mono, or set ST_RS_FONT.",
+                "No supported TTF font found. Install JetBrainsMono Nerd Font, DejaVu Sans Mono, or set STRUST_FONT.",
             ).into());
         }
         // The CJK collection is large and the emoji face is optional: read them
@@ -369,14 +369,14 @@ impl Renderer {
         let (fonts, cell_width, cell_height, baseline_offset) = loaded?;
 
         if let Some(primary) = fonts.first() {
-            eprintln!("Strust: primary font: {}", primary.path.display());
+            eprintln!("strust: primary font: {}", primary.path.display());
         }
 
         if let Some(face) = cjk_font.as_ref() {
-            eprintln!("Strust: CJK fallback font: {}", face.path.display());
+            eprintln!("strust: CJK fallback font: {}", face.path.display());
         } else {
             eprintln!(
-                "Strust: CJK fallback font not found; install noto-fonts-cjk, a Source Han CJK regional font, or set ST_RS_CJK_FONT"
+                "strust: CJK fallback font not found; install noto-fonts-cjk, a Source Han CJK regional font, or set STRUST_CJK_FONT"
             );
         }
 
@@ -387,7 +387,7 @@ impl Renderer {
             .first()
             .and_then(|primary| load_bold_companion(&primary.path));
         if let Some(face) = bold_font.as_ref() {
-            eprintln!("Strust: bold font: {}", face.path.display());
+            eprintln!("strust: bold font: {}", face.path.display());
         }
 
         Ok(Self {
@@ -490,7 +490,7 @@ impl Renderer {
     fn report_renderer_profile(&self, reason: &str) {
         self.profile.report(reason);
         eprintln!(
-            "Strust profile cache occupancy: glyph={}/{} entries, {}/{} bytes; shaped={}/{} entries; CJK={}/{} entries, {}/{} bytes; color={}/{} entries, {}/{} bytes; color_shapes={}/{} entries",
+            "strust profile cache occupancy: glyph={}/{} entries, {}/{} bytes; shaped={}/{} entries; CJK={}/{} entries, {}/{} bytes; color={}/{} entries, {}/{} bytes; color_shapes={}/{} entries",
             self.glyph_cache.len(), MAX_GLYPH_CACHE_ENTRIES,
             self.glyph_cache_bytes, MAX_GLYPH_CACHE_BYTES,
             self.shaped_cache.len().saturating_add(self.shaped_run_cache.len()), MAX_SHAPED_CACHE_ENTRIES,

@@ -55,7 +55,7 @@ fn pty_roundtrip_echoes_input() {
     let _ = child.wait();
 }
 
-/// Exercises Strust's own `PtySession` (bounded writer queue, reader
+/// Exercises strust's own `PtySession` (bounded writer queue, reader
 /// thread, output coalescing) rather than raw portable-pty. Needs a
 /// display to construct the winit event-loop proxy; skips cleanly without
 /// one (run under Xvfb to exercise it).
@@ -113,14 +113,14 @@ fn binary_stays_alive_under_display() {
         eprintln!("skipping: DISPLAY not set");
         return;
     }
-    let bin = env!("CARGO_BIN_EXE_Strust");
+    let bin = env!("CARGO_BIN_EXE_strust");
     let mut child = std::process::Command::new(bin)
         .args(["-e", "sleep", "5"])
         .spawn()
-        .expect("spawn Strust");
+        .expect("spawn strust");
     std::thread::sleep(Duration::from_secs(2));
-    let status = child.try_wait().expect("poll Strust");
-    assert!(status.is_none(), "Strust exited early with {status:?}");
+    let status = child.try_wait().expect("poll strust");
+    assert!(status.is_none(), "strust exited early with {status:?}");
     let _ = child.kill();
     let _ = child.wait();
 }

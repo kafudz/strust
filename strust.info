@@ -1,4 +1,4 @@
-strust|Strust terminal,
+strust|strust terminal,
   am, bce, km, msgr, xenl,
   acsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,
   smacs=\E(0, rmacs=\E(B,
@@ -26,8 +26,8 @@ strust|Strust terminal,
   smkx=\E[?1h\E=, smso=\E[7m, smul=\E[4m,
   vpa=\E[%i%p1%dd,
 
-strust-256color|Strust with 256 colors,
+strust-256color|strust with 256 colors,
   use=strust,
 
-st-rs-256color|legacy alias of Strust,
+st-rs-256color|legacy alias of strust,
   use=strust-256color,
