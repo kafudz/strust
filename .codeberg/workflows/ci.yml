@@ -1,0 +1,92 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libx11-6 libxcb1 libwayland-client0
+      # Xvfb so the display-gated PtySession e2e test actually runs instead
+      # of skipping without a DISPLAY; --include-ignored also enables the
+      # binary-under-display smoke test. Throughput benches (also ignored)
+      # run in release in the bench job below, so skip them here.
+      - run: xvfb-run -a cargo test --locked -- --include-ignored --skip throughput
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --locked --all-targets -- -D warnings
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo fmt --manifest-path fuzz/Cargo.toml --all -- --check
+
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --release -- --ignored --nocapture throughput
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      - run: cargo audit
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      # cargo-fuzz expects to run from the repo root (it finds fuzz/Cargo.toml
+      # itself); cd'ing into fuzz/ breaks the manifest lookup.
+      - run: |
+          for target in vtparser sixel osc52 keyremap resize; do
+            cargo +nightly fuzz run "$target" -- -max_total_time=60 || exit 1
+          done
+          # colr runs with -O (no debug assertions): ttf-parser debug_asserts
+          # on crafted font table offsets, which is a debug-build-only abort
+          # class (release returns None cleanly; production fonts are local
+          # installed files). The painter logic under test is unaffected.
+          cargo +nightly fuzz run colr -O -- -max_total_time=60 || exit 1
+
+  # Smoke check: launch vttest inside st-rs under Xvfb and verify st-rs
+  # stays alive with vttest running. Blocking, but only a liveness check -
+  # vttest's visual tests need keypresses and a human, so this is not a
+  # conformance pass.
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y vttest xvfb fonts-dejavu-core libxkbcommon0 libx11-6 libxcb1 libwayland-client0
+      - run: cargo build --locked --release
+      - run: |
+          Xvfb :99 &
+          export DISPLAY=:99
+          ./target/release/st-rs -e vttest &
+          pid=$!
+          sleep 10
+          if ! kill -0 "$pid" 2>/dev/null; then
+            echo "st-rs exited early under vttest"
+            exit 1
+          fi
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true

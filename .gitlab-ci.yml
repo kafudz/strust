@@ -1,0 +1,84 @@
+stages:
+  - test
+  - lint
+  - fuzz
+  - audit
+
+test:
+  stage: test
+  image: rust:bookworm
+  script:
+    - apt-get update && apt-get install -y xvfb libxkbcommon0 libx11-6 libxcb1 libwayland-client0
+    # Xvfb so the display-gated PtySession e2e test actually runs instead
+    # of skipping without a DISPLAY; --include-ignored also enables the
+    # binary-under-display smoke test. Throughput benches (also ignored)
+    # run in release in the bench job below, so skip them here.
+    - xvfb-run -a cargo test --locked -- --include-ignored --skip throughput
+
+clippy:
+  stage: lint
+  image: rust:bookworm
+  script:
+    - cargo clippy --locked --all-targets -- -D warnings
+
+fmt:
+  stage: lint
+  image: rust:bookworm
+  script:
+    - cargo fmt --all -- --check
+    - cargo fmt --manifest-path fuzz/Cargo.toml --all -- --check
+
+bench:
+  stage: test
+  image: rust:bookworm
+  script:
+    - cargo test --locked --release -- --ignored --nocapture throughput
+
+audit:
+  stage: audit
+  image: rust:bookworm
+  script:
+    - cargo install cargo-audit --locked
+    - cargo audit
+
+fuzz:
+  stage: fuzz
+  image: rustlang/rust:nightly
+  timeout: 20m
+  script:
+    - cargo install cargo-fuzz --locked
+    # cargo-fuzz expects to run from the repo root (it finds fuzz/Cargo.toml
+    # itself); cd'ing into fuzz/ breaks the manifest lookup.
+    - |
+      for target in vtparser sixel osc52 keyremap resize; do
+        cargo +nightly fuzz run "$target" -- -max_total_time=60 || exit 1
+      done
+      # colr runs with -O (no debug assertions): ttf-parser debug_asserts
+      # on crafted font table offsets, which is a debug-build-only abort
+      # class (release returns None cleanly; production fonts are local
+      # installed files). The painter logic under test is unaffected.
+      cargo +nightly fuzz run colr -O -- -max_total_time=60 || exit 1
+
+# Smoke check: launch vttest inside st-rs under Xvfb and verify st-rs
+# stays alive with vttest running. Blocking, but only a liveness check -
+# vttest's visual tests need keypresses and a human, so this is not a
+# conformance pass.
+conformance:
+  stage: test
+  image: rust:bookworm
+  timeout: 10m
+  script:
+    - apt-get update && apt-get install -y vttest xvfb fonts-dejavu-core libxkbcommon0 libx11-6 libxcb1 libwayland-client0
+    - cargo build --locked --release
+    - |
+      Xvfb :99 &
+      export DISPLAY=:99
+      ./target/release/st-rs -e vttest &
+      pid=$!
+      sleep 10
+      if ! kill -0 "$pid" 2>/dev/null; then
+        echo "st-rs exited early under vttest"
+        exit 1
+      fi
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
