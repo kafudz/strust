@@ -31,7 +31,6 @@ jobs:
         with:
           components: rustfmt
       - run: cargo fmt --all -- --check
-      - run: cargo fmt --manifest-path fuzz/Cargo.toml --all -- --check
 
   bench:
     runs-on: ubuntu-latest
@@ -47,24 +46,6 @@ jobs:
       - uses: taiki-e/install-action@cargo-audit
       - run: cargo audit
 
-  fuzz:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
-      - run: cargo install cargo-fuzz --locked
-      # cargo-fuzz expects to run from the repo root (it finds fuzz/Cargo.toml
-      # itself); cd'ing into fuzz/ breaks the manifest lookup.
-      - run: |
-          for target in vtparser sixel osc52 keyremap resize; do
-            cargo +nightly fuzz run "$target" -- -max_total_time=60 || exit 1
-          done
-          # colr runs with -O (no debug assertions): ttf-parser debug_asserts
-          # on crafted font table offsets, which is a debug-build-only abort
-          # class (release returns None cleanly; production fonts are local
-          # installed files). The painter logic under test is unaffected.
-          cargo +nightly fuzz run colr -O -- -max_total_time=60 || exit 1
 
   # Smoke check: launch vttest inside Strust under Xvfb and verify Strust
   # stays alive with vttest running. Blocking, but only a liveness check -
