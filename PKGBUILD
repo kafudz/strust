@@ -1,16 +1,16 @@
 # Maintainer: kafudz
-pkgname=st-rs
+pkgname=strust
 pkgver=0.1.1
-pkgrel=10
+pkgrel=11
 # Pinned source commit (bump together with pkgver/pkgrel on release).
-_commit=e21c68c6b3bd60b0d4b7d007f7e36027a9a8d069
+_commit=9faba84733c829351c4a829ed4c39a3c553c0523
 pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
-url='https://codeberg.org/kafudz/st-rs'
+url='https://github.com/kafudz/Strust'
 license=('MIT')
-provides=('st-rust')
-replaces=('st-rust')
-conflicts=('st-rust')
+provides=('st-rs' 'st-rust')
+replaces=('st-rs' 'st-rust')
+conflicts=('st-rs' 'st-rust')
 depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'libx11' 'libxcb' 'ttf-dejavu')
 makedepends=('cargo' 'git' 'ncurses')
 optdepends=('ttf-jetbrains-mono-nerd: default primary font (JetBrainsMono Nerd Font Mono)'
@@ -50,16 +50,16 @@ check() {
 
 package() {
   cd "$pkgname"
-  install -Dm755 "target/release/st-rs" "$pkgdir/usr/bin/st-rs"
+  install -Dm755 "target/release/Strust" "$pkgdir/usr/bin/Strust"
 
-  # terminfo entries (st-rs, st-rs-256color)
+  # terminfo entries (strust, strust-256color;legacy st-rs aliases)
   install -dm755 "$pkgdir/usr/share/terminfo"
-  tic -sx -o "$pkgdir/usr/share/terminfo" st-rs.info
+  tic -sx -o "$pkgdir/usr/share/terminfo" strust.info
 
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 
-  # Desktop entry and icon so application launchers detect st-rs.
-  install -Dm644 st-rs.desktop "$pkgdir/usr/share/applications/st-rs.desktop"
-  install -Dm644 icons/st-rs.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/st-rs.svg"
+  # Desktop entry and icon so application launchers detect Strust.
+  install -Dm644 Strust.desktop "$pkgdir/usr/share/applications/Strust.desktop"
+  install -Dm644 icons/Strust.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/Strust.svg"
 }

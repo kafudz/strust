@@ -1,8 +1,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use st_rs::app::parse_key_remaps;
-use st_rs::config;
+use strust::app::parse_key_remaps;
+use strust::config;
 
 fuzz_target!(|data: &[u8]| {
     let spec = String::from_utf8_lossy(data);

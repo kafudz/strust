@@ -1,8 +1,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use st_rs::parser::VtParser;
-use st_rs::terminal::Terminal;
+use strust::parser::VtParser;
+use strust::terminal::Terminal;
 
 fuzz_target!(|data: &[u8]| {
     let mut term = Terminal::new(80, 24);

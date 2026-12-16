@@ -6,11 +6,11 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use softbuffer::Context;
-use st_rs::app::{StRsApp, WindowOptions};
-use st_rs::config;
-use st_rs::pty::{PtySession, UiEvent};
-use st_rs::render::Renderer;
-use st_rs::terminal::Terminal;
+use strust::app::{StrustApp, WindowOptions};
+use strust::config;
+use strust::pty::{PtySession, UiEvent};
+use strust::render::Renderer;
+use strust::terminal::Terminal;
 use winit::event_loop::EventLoop;
 
 /// Everything st's command line can set (`st -h` in suckless st 0.9).
@@ -68,7 +68,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
             return Ok(());
         }
         Err(message) => {
-            eprintln!("st-rs: {message}");
+            eprintln!("Strust: {message}");
             print_help();
             std::process::exit(2);
         }
@@ -83,7 +83,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let mut renderer = Renderer::new(font_path.as_deref())?;
     if let Some(size) = font_size {
         if let Err(error) = renderer.set_font_size(size) {
-            eprintln!("st-rs: could not apply font size {size}: {error}");
+            eprintln!("Strust: could not apply font size {size}: {error}");
         }
     }
 
@@ -111,7 +111,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     if let Some(title) = options.title.as_deref() {
         terminal.set_title(title);
     }
-    let mut app = StRsApp::new(context, renderer, terminal, pty);
+    let mut app = StrustApp::new(context, renderer, terminal, pty);
     app.set_window_options(WindowOptions {
         class: options.class,
         name: options.name,
@@ -169,7 +169,7 @@ fn parse_args(args: Vec<OsString>) -> Result<Parsed, String> {
                     // Fixed window position: accepted for compatibility with
                     // st command lines, but not honored — say so out loud
                     // instead of silently doing nothing.
-                    eprintln!("st-rs: warning: -i (fixed window position) is not supported and will be ignored");
+                    eprintln!("Strust: warning: -i (fixed window position) is not supported and will be ignored");
                 }
                 'v' => return Ok(Parsed::Version),
                 'h' => return Ok(Parsed::Help),
@@ -309,7 +309,7 @@ fn apply_font_spec(spec: &str) -> (Option<PathBuf>, Option<f32>) {
     let resolved = match path.filter(|path| path.is_file()) {
         Some(path) => Some(path),
         None => {
-            eprintln!("st-rs: could not resolve font {spec:?}; using the default font");
+            eprintln!("Strust: could not resolve font {spec:?}; using the default font");
             None
         }
     };
@@ -319,10 +319,10 @@ fn apply_font_spec(spec: &str) -> (Option<PathBuf>, Option<f32>) {
 fn print_help() {
     println!("{} - small Rust terminal emulator", config::APP_NAME);
     println!(
-        "Usage: st-rs [-aiv] [-c class] [-f font] [-g geometry] [-n name] [-o iofile]\n\
+        "Usage: Strust [-aiv] [-c class] [-f font] [-g geometry] [-n name] [-o iofile]\n\
          \x20              [-T title] [-t title] [-w windowid] [[-e] command [args ...]]"
     );
-    println!("       st-rs --help | --version");
+    println!("       Strust --help | --version");
     println!();
     println!("  -a  disable the alternate screen      -i  fixed window position (ignored)");
     println!("  -c  window class                      -n  window instance name");

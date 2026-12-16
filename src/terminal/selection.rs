@@ -228,13 +228,17 @@ pub(super) fn word_class_at(line: &[Cell], col: usize, delimiters: &str) -> u8 {
     }
 }
 
-/// Effective word delimiters: `ST_RS_WORD_DELIMITERS` when set (an empty
+/// Effective word delimiters: `STRUST_WORD_DELIMITERS` (legacy `ST_RS_*`/`ST_RUST_*` also accepted) when set (an empty
 /// value disables delimiter handling), else `config::WORD_DELIMITERS`.
 /// Cached for the process lifetime, like the colour overrides.
 pub(super) fn word_delimiters() -> &'static str {
     static CACHE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     CACHE.get_or_init(|| {
-        config::env_first(&["ST_RS_WORD_DELIMITERS", "ST_RUST_WORD_DELIMITERS"])
-            .unwrap_or_else(|| config::WORD_DELIMITERS.to_owned())
+        config::env_first(&[
+            "STRUST_WORD_DELIMITERS",
+            "ST_RS_WORD_DELIMITERS",
+            "ST_RUST_WORD_DELIMITERS",
+        ])
+        .unwrap_or_else(|| config::WORD_DELIMITERS.to_owned())
     })
 }

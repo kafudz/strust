@@ -66,7 +66,7 @@ jobs:
           # installed files). The painter logic under test is unaffected.
           cargo +nightly fuzz run colr -O -- -max_total_time=60 || exit 1
 
-  # Smoke check: launch vttest inside st-rs under Xvfb and verify st-rs
+  # Smoke check: launch vttest inside Strust under Xvfb and verify Strust
   # stays alive with vttest running. Blocking, but only a liveness check -
   # vttest's visual tests need keypresses and a human, so this is not a
   # conformance pass.
@@ -81,11 +81,11 @@ jobs:
       - run: |
           Xvfb :99 &
           export DISPLAY=:99
-          ./target/release/st-rs -e vttest &
+          ./target/release/Strust -e vttest &
           pid=$!
           sleep 10
           if ! kill -0 "$pid" 2>/dev/null; then
-            echo "st-rs exited early under vttest"
+            echo "Strust exited early under vttest"
             exit 1
           fi
           kill "$pid" 2>/dev/null || true

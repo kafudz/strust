@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=st-rs
+Name=Strust
 GenericName=Terminal Emulator
 Comment=A small, memory-safe terminal emulator ported from suckless st
-Exec=st-rs
-Icon=st-rs
+Exec=Strust
+Icon=Strust
 Terminal=false
 Categories=System;TerminalEmulator;
 Keywords=terminal;shell;console;prompt;
 StartupNotify=true
-StartupWMClass=st-rs
+StartupWMClass=Strust

@@ -123,7 +123,7 @@ impl PtySession {
         let input: SharedInput = Arc::new((Mutex::new(InputState::default()), Condvar::new()));
         let writer_input = Arc::clone(&input);
         if let Err(error) = thread::Builder::new()
-            .name("st-rs-pty-writer".to_owned())
+            .name("Strust-pty-writer".to_owned())
             .spawn(move || {
                 let mut writer = writer;
                 let (lock, data_available) = &*writer_input;
@@ -157,7 +157,7 @@ impl PtySession {
         let read_proxy = proxy.clone();
         let reader_output = Arc::clone(&output);
         if let Err(error) = thread::Builder::new()
-            .name("st-rs-pty-reader".to_owned())
+            .name("Strust-pty-reader".to_owned())
             .spawn(move || {
                 let mut buffer = [0_u8; MAX_OUTPUT_CHUNK_BYTES];
                 // st `-o`: copy everything the child prints to a file or stdout.
@@ -210,7 +210,7 @@ impl PtySession {
         }
 
         if let Err(error) = thread::Builder::new()
-            .name("st-rs-child-wait".to_owned())
+            .name("Strust-child-wait".to_owned())
             .spawn(move || {
                 let result = child.wait();
                 let status = match result {
@@ -260,7 +260,7 @@ impl PtySession {
         data_available.notify_all();
         if dropped > 0 {
             eprintln!(
-                "st-rs: PTY input queue full ({} bytes queued); dropped {dropped} bytes — child not reading stdin?",
+                "Strust: PTY input queue full ({} bytes queued); dropped {dropped} bytes — child not reading stdin?",
                 config::MAX_INPUT_QUEUE_BYTES
             );
         }

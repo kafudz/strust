@@ -49,7 +49,7 @@ enum ClipboardShortcut {
 
 impl Osc52Policy {
     fn from_environment() -> Self {
-        match config::env_first(&["ST_RS_OSC52", "ST_RUST_OSC52"]).as_deref() {
+        match config::env_first(&["STRUST_OSC52", "ST_RS_OSC52", "ST_RUST_OSC52"]).as_deref() {
             Some("write") => Self::Write,
             Some("read-write") => Self::ReadWrite,
             _ => Self::Disabled,
@@ -100,7 +100,7 @@ fn apply_window_options(attributes: WindowAttributes, options: &WindowOptions) -
     attributes
 }
 
-pub struct StRsApp {
+pub struct StrustApp {
     window_options: WindowOptions,
     context: Context<OwnedDisplayHandle>,
     window: Option<Arc<Window>>,
@@ -169,7 +169,7 @@ pub(super) fn expire_title_alert(alert: &mut Option<(String, Instant)>) {
     }
 }
 
-impl StRsApp {
+impl StrustApp {
     pub fn new(
         context: Context<OwnedDisplayHandle>,
         renderer: Renderer,
@@ -271,7 +271,7 @@ impl StRsApp {
         let dropped = self.pty.write(bytes);
         if dropped > 0 {
             self.alert_title(format!(
-                "st-rs: dropped {dropped} input bytes (child not reading stdin)"
+                "Strust: dropped {dropped} input bytes (child not reading stdin)"
             ));
         }
     }

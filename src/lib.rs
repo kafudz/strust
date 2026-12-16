@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-//! st-rs library target: terminal core, VT parser, renderer and app shell,
-//! shared by the `st-rs` binary (`src/main.rs`) and the fuzz targets in
+//! Strust library target: terminal core, VT parser, renderer and app shell,
+//! shared by the `Strust` binary (`src/main.rs`) and the fuzz targets in
 //! `fuzz/`.
 //!
 //! This crate forbids `unsafe` in its own code (`#![forbid(unsafe_code)]`);

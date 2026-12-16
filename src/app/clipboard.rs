@@ -3,7 +3,7 @@
 
 use super::*;
 
-impl StRsApp {
+impl StrustApp {
     pub(super) fn ensure_clipboard(&mut self) -> bool {
         if self.clipboard.is_none() {
             self.clipboard = Clipboard::new().ok();
@@ -91,7 +91,7 @@ impl StRsApp {
                 .clipboard(LinuxClipboardKind::Primary)
                 .text(text)
             {
-                eprintln!("st-rs: primary selection copy failed: {error}");
+                eprintln!("Strust: primary selection copy failed: {error}");
             }
         }
     }
@@ -105,7 +105,7 @@ impl StRsApp {
         }
         if let Some(clipboard) = self.clipboard.as_mut() {
             if let Err(error) = clipboard.set_text(text) {
-                eprintln!("st-rs: clipboard copy failed: {error}");
+                eprintln!("Strust: clipboard copy failed: {error}");
             }
         }
     }
@@ -157,7 +157,7 @@ impl StRsApp {
                             .text(text),
                     };
                     if let Err(error) = result {
-                        eprintln!("st-rs: OSC 52 clipboard write failed: {error}");
+                        eprintln!("Strust: OSC 52 clipboard write failed: {error}");
                     }
                 }
                 ClipboardRequest::Get { selection } if self.osc52_policy.allows_read() => {
@@ -190,7 +190,7 @@ impl StRsApp {
 
     /// Appends drained DEC-printer output to the printer file.
     ///
-    /// The default location is `$XDG_RUNTIME_DIR/st-rs-printer.log` (per-user,
+    /// The default location is `$XDG_RUNTIME_DIR/Strust-printer.log` (per-user,
     /// mode 0700 by spec) falling back to `/tmp`. The file is opened with
     /// `O_NOFOLLOW` and mode 0600 so a pre-planted symlink in a shared
     /// directory cannot redirect terminal output (screen text) into another
@@ -200,13 +200,17 @@ impl StRsApp {
         if output.is_empty() {
             return;
         }
-        let path = config::env_first_os(&["ST_RS_PRINTER_FILE", "ST_RUST_PRINTER_FILE"])
-            .unwrap_or_else(|| match std::env::var_os("XDG_RUNTIME_DIR") {
-                Some(dir) if !dir.is_empty() => std::path::PathBuf::from(dir)
-                    .join("st-rs-printer.log")
-                    .into_os_string(),
-                _ => std::ffi::OsString::from("/tmp/st-rs-printer.log"),
-            });
+        let path = config::env_first_os(&[
+            "STRUST_PRINTER_FILE",
+            "ST_RS_PRINTER_FILE",
+            "ST_RUST_PRINTER_FILE",
+        ])
+        .unwrap_or_else(|| match std::env::var_os("XDG_RUNTIME_DIR") {
+            Some(dir) if !dir.is_empty() => std::path::PathBuf::from(dir)
+                .join("Strust-printer.log")
+                .into_os_string(),
+            _ => std::ffi::OsString::from("/tmp/Strust-printer.log"),
+        });
         use std::io::Write;
         let mut options = std::fs::OpenOptions::new();
         options.create(true).append(true);
@@ -223,19 +227,19 @@ impl StRsApp {
         match options.open(&path) {
             Ok(mut file) => {
                 if let Err(error) = file.write_all(output.as_bytes()) {
-                    eprintln!("st-rs: printer write failed: {error}");
+                    eprintln!("Strust: printer write failed: {error}");
                     // stderr is invisible inside a terminal: also surface it
                     // in the window title (shown by the window manager bar).
-                    self.alert_title(format!("st-rs: printer write failed: {error}"));
+                    self.alert_title(format!("Strust: printer write failed: {error}"));
                 }
             }
             Err(error) => {
                 eprintln!(
-                    "st-rs: could not open printer file {}: {error}",
+                    "Strust: could not open printer file {}: {error}",
                     path.to_string_lossy()
                 );
                 self.alert_title(format!(
-                    "st-rs: printer file {}: {error}",
+                    "Strust: printer file {}: {error}",
                     path.to_string_lossy()
                 ));
             }
@@ -246,11 +250,11 @@ impl StRsApp {
         let (bytes, truncated) = bounded_paste_payload(text, self.terminal.bracketed_paste());
         if truncated {
             eprintln!(
-                "st-rs: paste truncated to {} bytes",
+                "Strust: paste truncated to {} bytes",
                 config::MAX_PASTE_BYTES
             );
             self.alert_title(format!(
-                "st-rs: paste truncated to {} bytes",
+                "Strust: paste truncated to {} bytes",
                 config::MAX_PASTE_BYTES
             ));
         }

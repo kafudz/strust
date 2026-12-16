@@ -1,8 +1,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use st_rs::config;
-use st_rs::parser::base64_decode;
+use strust::config;
+use strust::parser::base64_decode;
 
 fuzz_target!(|data: &[u8]| {
     if let Some(decoded) = base64_decode(data, config::MAX_OSC52_BYTES) {

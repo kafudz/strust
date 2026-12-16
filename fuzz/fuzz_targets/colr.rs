@@ -10,5 +10,5 @@ fuzz_target!(|data: &[u8]| {
         [lo, hi, rest @ ..] => (u16::from_le_bytes([*lo, *hi]), rest),
         _ => return,
     };
-    st_rs::render::fuzz_paint(font_data, glyph_id);
+    strust::render::fuzz_paint(font_data, glyph_id);
 });

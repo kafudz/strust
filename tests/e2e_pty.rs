@@ -55,7 +55,7 @@ fn pty_roundtrip_echoes_input() {
     let _ = child.wait();
 }
 
-/// Exercises st-rs's own `PtySession` (bounded writer queue, reader
+/// Exercises Strust's own `PtySession` (bounded writer queue, reader
 /// thread, output coalescing) rather than raw portable-pty. Needs a
 /// display to construct the winit event-loop proxy; skips cleanly without
 /// one (run under Xvfb to exercise it).
@@ -66,7 +66,7 @@ fn pty_session_roundtrip_echoes_input() {
         return;
     }
     use winit::platform::x11::EventLoopBuilderExtX11;
-    let mut builder = winit::event_loop::EventLoop::<st_rs::pty::UiEvent>::with_user_event();
+    let mut builder = winit::event_loop::EventLoop::<strust::pty::UiEvent>::with_user_event();
     builder.with_any_thread(true);
     let event_loop = match builder.build() {
         Ok(loop_) => loop_,
@@ -76,7 +76,7 @@ fn pty_session_roundtrip_echoes_input() {
         }
     };
     let proxy = event_loop.create_proxy();
-    let mut session = st_rs::pty::PtySession::spawn(
+    let mut session = strust::pty::PtySession::spawn(
         "sh".into(),
         vec!["-c".into(), "stty raw -echo; cat".into()],
         80,
@@ -113,14 +113,14 @@ fn binary_stays_alive_under_display() {
         eprintln!("skipping: DISPLAY not set");
         return;
     }
-    let bin = env!("CARGO_BIN_EXE_st-rs");
+    let bin = env!("CARGO_BIN_EXE_Strust");
     let mut child = std::process::Command::new(bin)
         .args(["-e", "sleep", "5"])
         .spawn()
-        .expect("spawn st-rs");
+        .expect("spawn Strust");
     std::thread::sleep(Duration::from_secs(2));
-    let status = child.try_wait().expect("poll st-rs");
-    assert!(status.is_none(), "st-rs exited early with {status:?}");
+    let status = child.try_wait().expect("poll Strust");
+    assert!(status.is_none(), "Strust exited early with {status:?}");
     let _ = child.kill();
     let _ = child.wait();
 }

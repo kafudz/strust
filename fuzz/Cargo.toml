@@ -1,5 +1,5 @@
 [package]
-name = "st-rs-fuzz"
+name = "strust-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2021"
@@ -11,7 +11,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-st-rs = { path = ".." }
+strust = { path = ".." }
 
 [[bin]]
 name = "vtparser"

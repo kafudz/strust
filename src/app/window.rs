@@ -3,7 +3,7 @@
 
 use super::*;
 
-impl StRsApp {
+impl StrustApp {
     pub(super) fn change_font_size(&mut self, delta: Option<f32>) {
         let current_size = self.renderer.font_size();
         let requested = delta.map_or(config::FONT_SIZE, |amount| current_size + amount);
@@ -11,7 +11,7 @@ impl StRsApp {
             Ok(false) => return,
             Ok(true) => {}
             Err(error) => {
-                eprintln!("st-rs: could not change font size: {error}");
+                eprintln!("Strust: could not change font size: {error}");
                 return;
             }
         }
@@ -77,7 +77,7 @@ impl StRsApp {
         let mut buffer = match surface.buffer_mut() {
             Ok(buffer) => buffer,
             Err(error) => {
-                eprintln!("st-rs: could not acquire render buffer: {error}");
+                eprintln!("Strust: could not acquire render buffer: {error}");
                 return;
             }
         };
@@ -112,7 +112,7 @@ impl StRsApp {
             // silently degrade. The session survives; the defect is filed
             // via this message (payload includes the panic location text).
             eprintln!(
-                "st-rs: PANIC in renderer (frame skipped, session kept alive): {}",
+                "Strust: PANIC in renderer (frame skipped, session kept alive): {}",
                 panic_payload(&payload)
             );
         }
@@ -145,7 +145,7 @@ impl StRsApp {
             buffer.present()
         };
         if let Err(error) = presented {
-            eprintln!("st-rs: could not present frame: {error}");
+            eprintln!("Strust: could not present frame: {error}");
         }
     }
 
@@ -220,7 +220,7 @@ impl StRsApp {
     }
 }
 
-impl ApplicationHandler<UiEvent> for StRsApp {
+impl ApplicationHandler<UiEvent> for StrustApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
             return;
@@ -248,7 +248,7 @@ impl ApplicationHandler<UiEvent> for StRsApp {
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(error) => {
-                eprintln!("st-rs: could not create window: {error}");
+                eprintln!("Strust: could not create window: {error}");
                 event_loop.exit();
                 return;
             }
@@ -257,7 +257,7 @@ impl ApplicationHandler<UiEvent> for StRsApp {
         let mut surface = match Surface::new(&self.context, window.clone()) {
             Ok(surface) => surface,
             Err(error) => {
-                eprintln!("st-rs: could not create software surface: {error}");
+                eprintln!("Strust: could not create software surface: {error}");
                 event_loop.exit();
                 return;
             }
@@ -268,7 +268,7 @@ impl ApplicationHandler<UiEvent> for StRsApp {
             (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
         {
             if let Err(error) = surface.resize(width, height) {
-                eprintln!("st-rs: could not size software surface: {error}");
+                eprintln!("Strust: could not size software surface: {error}");
             }
         }
         self.sync_size(size.width, size.height);
@@ -302,7 +302,7 @@ impl ApplicationHandler<UiEvent> for StRsApp {
                         (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
                     {
                         if let Err(error) = surface.resize(width, height) {
-                            eprintln!("st-rs: surface resize failed: {error}");
+                            eprintln!("Strust: surface resize failed: {error}");
                         }
                     }
                 }
@@ -457,11 +457,11 @@ impl ApplicationHandler<UiEvent> for StRsApp {
                     }));
                     if let Err(payload) = result {
                         eprintln!(
-                            "st-rs: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
+                            "Strust: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
                             panic_payload(&payload)
                         );
                         self.alert_title(
-                            "st-rs: recovered from parser panic (see stderr)".to_owned(),
+                            "Strust: recovered from parser panic (see stderr)".to_owned(),
                         );
                     }
                     self.send_responses();
@@ -576,7 +576,7 @@ impl ApplicationHandler<UiEvent> for StRsApp {
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
         self.pty.terminate();
         if let Some(message) = &self.exit_message {
-            eprintln!("st-rs: {message}");
+            eprintln!("Strust: {message}");
         }
     }
 }
