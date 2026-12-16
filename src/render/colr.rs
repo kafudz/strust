@@ -678,31 +678,6 @@ pub(super) fn parse_face(data: &[u8]) -> Option<ttf_parser::Face<'_>> {
     .flatten()
 }
 
-/// Fuzz entry point: runs the COLRv1 painter over arbitrary font bytes.
-/// Any panic in the painter itself is a fuzzer failure (the app's
-/// catch_unwind guards only exist at the frame/parser boundaries, not
-/// inside the painter); `Face::parse` panics are contained by
-/// [`parse_face`], matching its production caller.
-#[doc(hidden)]
-pub fn fuzz_paint(font_data: &[u8], glyph_id: u16) {
-    let Some(face) = parse_face(font_data) else {
-        return;
-    };
-    let Some(font_ref) = SwashFontRef::from_index(font_data, 0) else {
-        return;
-    };
-    let units_per_em = f32::from(face.units_per_em().max(1));
-    let mut context = ScaleContext::new();
-    let mut painter = ColrPainter::new(&mut context, font_ref, units_per_em, 15.0, 64, 64, 21, 42);
-    let _ = face.paint_color_glyph(
-        ttf_parser::GlyphId(glyph_id),
-        0,
-        ttf_parser::RgbaColor::new(255, 255, 255, 255),
-        &mut painter,
-    );
-    let _ = painter.finish();
-}
-
 pub(super) fn is_color_emoji_candidate(base: char, tail: &[char]) -> bool {
     let mut chars = std::iter::once(base).chain(tail.iter().copied());
     if chars.clone().any(|ch| ch == '\u{fe0e}') {

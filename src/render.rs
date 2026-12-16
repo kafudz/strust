@@ -35,9 +35,6 @@ use draw::*;
 use font::*;
 use special::*;
 
-#[doc(hidden)]
-pub use colr::fuzz_paint;
-
 /// Inclusive rectangular (block) selection as
 /// `((min_col, min_row), (max_col, max_row))` in viewport coordinates.
 /// When present it takes precedence over the linear `Selection`.
