@@ -8,9 +8,7 @@ pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
 url='https://github.com/kafudz/Strust'
 license=('MIT')
-provides=('st-rs' 'st-rust')
-replaces=('st-rs' 'st-rust')
-conflicts=('st-rs' 'st-rust')
+conflicts=('st-rs')
 depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'libx11' 'libxcb' 'ttf-dejavu')
 makedepends=('cargo' 'git' 'ncurses')
 optdepends=('ttf-jetbrains-mono-nerd: default primary font (JetBrainsMono Nerd Font Mono)'
@@ -52,7 +50,7 @@ package() {
   cd "$pkgname"
   install -Dm755 "target/release/strust" "$pkgdir/usr/bin/strust"
 
-  # terminfo entries (strust, strust-256color;legacy st-rs aliases)
+  # terminfo entries (strust, strust-256color)
   install -dm755 "$pkgdir/usr/share/terminfo"
   tic -sx -o "$pkgdir/usr/share/terminfo" strust.info
 
