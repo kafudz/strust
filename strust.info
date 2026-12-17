@@ -29,5 +29,3 @@ strust|strust terminal,
 strust-256color|strust with 256 colors,
   use=strust,
 
-st-rs-256color|legacy alias of strust,
-  use=strust-256color,

@@ -8,7 +8,6 @@ pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
 url='https://github.com/kafudz/Strust'
 license=('MIT')
-conflicts=('st-rs')
 depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'libx11' 'libxcb' 'ttf-dejavu')
 makedepends=('cargo' 'git' 'ncurses')
 optdepends=('ttf-jetbrains-mono-nerd: default primary font (JetBrainsMono Nerd Font Mono)'

@@ -16,8 +16,7 @@ pub const FONT_SIZE_STEP: f32 = 1.0;
 pub const CURSOR_BLINK_INTERVAL_MS: u64 = 500;
 
 /// First set environment variable among `names`. Call sites pass the
-/// `STRUST_*` spelling only; the former `ST_RS_*`/`ST_RUST_*` names are
-/// no longer read.
+/// `STRUST_*` spelling only.
 pub fn env_first(names: &[&str]) -> Option<String> {
     names.iter().find_map(|name| std::env::var(name).ok())
 }
