@@ -1,9 +1,9 @@
 # Maintainer: kafudz
 pkgname=strust
 pkgver=0.1.1
-pkgrel=17
+pkgrel=18
 # Pinned source commit (bump together with pkgver/pkgrel on release).
-_commit=d8ee35e07f0dafaad31a9ca3e891e75c21844565
+_commit=0eeb3b8261b282dccbb889e3b2c32eb36e259c4d
 pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
 url='https://github.com/kafudz/Strust'
