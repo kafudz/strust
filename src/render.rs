@@ -337,6 +337,13 @@ pub struct Renderer {
     prev_sixel_spans: Vec<(usize, usize)>,
     /// Previous surface height; resize invalidates cached bands.
     prev_frame_height: usize,
+    /// Previous surface (width, height) actually drawn. Any change
+    /// forces a full-frame damage: slack/border pixels outside the
+    /// grid are not covered by row bands, and damage-uploading
+    /// backends (X11 shm_put_image, Wayland buffer damage) would leave
+    /// newly exposed pixels at their initial (black) window contents -
+    /// visible as black bars on top/bottom after a resize.
+    prev_surface_size: (usize, usize),
     #[cfg(feature = "renderer-profile")]
     profile: RendererProfile,
 }
@@ -428,6 +435,7 @@ impl Renderer {
             prev_cursor_row: None,
             prev_sixel_spans: Vec::new(),
             prev_frame_height: 0,
+            prev_surface_size: (0, 0),
             #[cfg(feature = "renderer-profile")]
             profile: RendererProfile::default(),
         })

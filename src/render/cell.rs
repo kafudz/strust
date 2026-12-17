@@ -137,8 +137,9 @@ impl Renderer {
         let rows = terminal.rows();
         // Bands damaged this frame (pixel rows, end exclusive).
         let mut damage: Vec<(usize, usize)> = Vec::new();
-        if prev_background != Some(background) {
-            // Background change affects the whole frame.
+        if prev_background != Some(background) || self.prev_surface_size != (width, height) {
+            // Background change or surface resize affects the whole
+            // frame (border/slack pixels included).
             damage.push((0, height));
         }
         // Previous frame's overlay bands: the cursor block is drawn
@@ -306,6 +307,7 @@ impl Renderer {
         }
 
         self.prev_frame_background = Some(background);
+        self.prev_surface_size = (width, height);
         self.prev_cursor_row = cur_cursor_row;
         self.prev_sixel_spans = cur_sixel_spans;
         self.prev_frame_height = height;
@@ -1060,7 +1062,7 @@ impl Renderer {
     }
 
     /// Effective frame fill color: the default foreground under DECSCNM.
-    pub(super) fn frame_background(&self) -> Rgb {
+    pub(crate) fn frame_background(&self) -> Rgb {
         if self.screen_reverse {
             self.resolve_color(Color::DefaultFg)
         } else {

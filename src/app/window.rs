@@ -253,7 +253,8 @@ impl ApplicationHandler<UiEvent> for StrustApp {
                 return;
             }
         };
-        Self::set_x11_background(&window);
+        let bg = self.renderer.frame_background();
+        Self::set_x11_background(&window, (bg.r, bg.g, bg.b));
         let mut surface = match Surface::new(&self.context, window.clone()) {
             Ok(surface) => surface,
             Err(error) => {

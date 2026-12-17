@@ -810,3 +810,65 @@ fn sixel_removal_damages_previous_span() {
         "previous sixel span must be damaged: {damage:?}"
     );
 }
+
+#[test]
+fn repro_frame_slack_pixels() {
+    let Ok(mut renderer) = Renderer::new(None) else {
+        return;
+    };
+    let term = Terminal::new(10, 3);
+    let (cell_w, cell_h) = renderer.cell_size();
+    // Window size with slack: the WM/buffer size that does not divide evenly.
+    let width = cell_w * 10 + config::BORDER_PX * 2 + 7;
+    let height = cell_h * 3 + config::BORDER_PX * 2 + 11;
+    let mut pixels = vec![0u32; width * height];
+    let _ = renderer.render(&term, &mut pixels, width, height, None, None, true);
+    let bg = renderer.frame_background().packed();
+    let border = config::BORDER_PX;
+    // Top border band (above first cell row, inside left/right span)
+    let top_ok = (0..border).all(|y| (0..width).all(|x| pixels[y * width + x] == bg));
+    // Bottom slack: rows below last cell row
+    let last_end = border + cell_h * 3;
+    let bottom_ok = (last_end..height).all(|y| (0..width).all(|x| pixels[y * width + x] == bg));
+    // Right slack
+    let right_start = border + cell_w * 10;
+    let right_ok = (0..height).all(|y| (right_start..width).all(|x| pixels[y * width + x] == bg));
+    eprintln!("cell=({cell_w}x{cell_h}) bg={bg:#010x} size={width}x{height} top_ok={top_ok} bottom_ok={bottom_ok} right_ok={right_ok}");
+    assert!(
+        top_ok && bottom_ok && right_ok,
+        "slack/border pixels differ from frame background"
+    );
+}
+
+#[test]
+fn surface_resize_damages_full_frame_including_slack() {
+    // Regression: after a surface resize, newly exposed border/slack
+    // pixels are outside every row band; damage-only presenters (X11
+    // shm_put_image, Wayland) left them black - visible top/bottom
+    // black bars. A size change must damage the full height.
+    let Ok(mut renderer) = Renderer::new(None) else {
+        return;
+    };
+    let term = Terminal::new(10, 3);
+    let (cell_w, cell_h) = renderer.cell_size();
+    let border = config::BORDER_PX;
+    let width1 = cell_w * 10 + border * 2;
+    let height1 = cell_h * 3 + border * 2;
+    let mut frame1 = vec![0u32; width1 * height1];
+    let _ = renderer.render(&term, &mut frame1, width1, height1, None, None, true);
+    // Grow the surface by slack pixels (window larger than the grid).
+    let (width2, height2) = (width1 + 7, height1 + 11);
+    let mut frame2 = vec![0u32; width2 * height2];
+    let damage = renderer.render(&term, &mut frame2, width2, height2, None, None, true);
+    assert!(
+        damage.contains(&(0, height2)),
+        "resize must damage full height: {damage:?}"
+    );
+    // And the slack pixels themselves must carry the frame background.
+    let bg = renderer.frame_background().packed();
+    let bottom = height2 - 1;
+    assert!(frame2[bottom * width2..(bottom + 1) * width2]
+        .iter()
+        .all(|&px| px == bg));
+    assert!(frame2[..width2].iter().all(|&px| px == bg));
+}

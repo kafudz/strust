@@ -222,7 +222,7 @@ impl StrustApp {
 
     /// Makes X fill newly exposed window areas (e.g. when growing) with the
     /// terminal background instead of uninitialised memory. No-op off X11.
-    fn set_x11_background(window: &Window) {
+    fn set_x11_background(window: &Window, rgb: (u8, u8, u8)) {
         use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
         use x11rb::connection::Connection;
         use x11rb::protocol::xproto::{ChangeWindowAttributesAux, ConnectionExt};
@@ -235,7 +235,7 @@ impl StrustApp {
             RawWindowHandle::Xcb(h) => h.window.get(),
             _ => return,
         };
-        let (r, g, b) = config::BACKGROUND;
+        let (r, g, b) = rgb;
         let pixel = (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
         let Ok((conn, _)) = x11rb::connect(None) else {
             return;
