@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 Rename from `strust` to `vexterm` — breaking; not drop-in compatible
 with `strust` packages/shims using the old names.
