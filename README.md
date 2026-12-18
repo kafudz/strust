@@ -45,7 +45,8 @@ DEC printer spooling (`CSI 5i` / `?5i` / `4i` → `STRUST_PRINTER_FILE`,
 default `$XDG_RUNTIME_DIR/strust-printer.log`, falling back to
 `/tmp/strust-printer.log`; opened `O_NOFOLLOW` with `0600` perms), window
 operations (`CSI …t` reports and
-resizes), sixel images, simplified bidirectional text (unified RTL run
+resizes), DECRQSS status reports (`DCS $q … ST` for cursor style, SGR
+attributes, and scroll region), sixel images, simplified bidirectional text (unified RTL run
 reversal at draw time; logical order preserved for copy), and COLRv1 color
 fonts via a bounded painter fallback (solid/gradient fills, transforms,
 clips, layers; separable blend modes fall back to SourceOver).

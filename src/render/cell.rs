@@ -121,11 +121,11 @@ impl Renderer {
             self.row_hashes.clear();
             self.row_cache_width = width;
         }
-        if self.prev_frame_height != height {
-            // Surface resized: row bands from the old geometry are
-            // meaningless; force the full-frame background path below
-            // by forgetting the previous background and spans.
-            self.prev_frame_background = None;
+        if self.prev_surface_size != (width, height) {
+            // Surface resized: overlay bands from the old geometry are
+            // meaningless. The full-frame damage below covers the new
+            // geometry; clear stale cursor/sixel spans so they do not
+            // re-damage wrong rows at the new size.
             self.prev_cursor_row = None;
             self.prev_sixel_spans.clear();
         }
@@ -310,7 +310,6 @@ impl Renderer {
         self.prev_surface_size = (width, height);
         self.prev_cursor_row = cur_cursor_row;
         self.prev_sixel_spans = cur_sixel_spans;
-        self.prev_frame_height = height;
         damage.retain(|&(a, b)| a < b && a < height);
         // Merge overlapping/adjacent bands (previous + current cursor
         // on the same row, sixel spans over changed rows) so presenters

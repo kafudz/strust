@@ -1,13 +1,15 @@
 # Maintainer: kafudz
 pkgname=strust
-pkgver=0.1.1
-pkgrel=21
+pkgver=0.2.0
+pkgrel=1
 # Pinned source commit (bump together with pkgver/pkgrel on release).
 _commit=347be4cd54fee7ac45f287d34dca5f9e20c7d5fb
 pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
 url='https://github.com/kafudz/strust'
 license=('MIT')
+conflicts=('st-rs')
+replaces=('st-rs')
 depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'libx11' 'libxcb' 'ttf-dejavu')
 makedepends=('cargo' 'git' 'ncurses')
 optdepends=('ttf-jetbrains-mono-nerd: default primary font (JetBrainsMono Nerd Font Mono)'
