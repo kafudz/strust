@@ -1,4 +1,4 @@
-strust|strust terminal,
+vexterm|vexterm terminal,
   am, bce, km, msgr, xenl,
   acsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,
   smacs=\E(0, rmacs=\E(B,
@@ -26,6 +26,6 @@ strust|strust terminal,
   smkx=\E[?1h\E=, smso=\E[7m, smul=\E[4m,
   vpa=\E[%i%p1%dd,
 
-strust-256color|strust with 256 colors,
-  use=strust,
+vexterm-256color|vexterm with 256 colors,
+  use=vexterm,
 

@@ -49,7 +49,7 @@ enum ClipboardShortcut {
 
 impl Osc52Policy {
     fn from_environment() -> Self {
-        match config::env_first(&["STRUST_OSC52"]).as_deref() {
+        match config::env_first(&["VEXTERM_OSC52"]).as_deref() {
             Some("write") => Self::Write,
             Some("read-write") => Self::ReadWrite,
             _ => Self::Disabled,
@@ -100,7 +100,7 @@ fn apply_window_options(attributes: WindowAttributes, options: &WindowOptions) -
     attributes
 }
 
-pub struct StrustApp {
+pub struct VextermApp {
     window_options: WindowOptions,
     context: Context<OwnedDisplayHandle>,
     window: Option<Arc<Window>>,
@@ -169,7 +169,7 @@ pub(super) fn expire_title_alert(alert: &mut Option<(String, Instant)>) {
     }
 }
 
-impl StrustApp {
+impl VextermApp {
     pub fn new(
         context: Context<OwnedDisplayHandle>,
         renderer: Renderer,
@@ -271,7 +271,7 @@ impl StrustApp {
         let dropped = self.pty.write(bytes);
         if dropped > 0 {
             self.alert_title(format!(
-                "strust: dropped {dropped} input bytes (child not reading stdin)"
+                "vexterm: dropped {dropped} input bytes (child not reading stdin)"
             ));
         }
     }

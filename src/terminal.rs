@@ -348,7 +348,7 @@ impl Terminal {
     }
 
     /// Drains spooled printer output for the app to write to the printer
-    /// file (`STRUST_PRINTER_FILE`, default `/tmp/strust-printer.log`).
+    /// file (`VEXTERM_PRINTER_FILE`, default `/tmp/vexterm-printer.log`).
     pub fn take_printer_output(&mut self) -> String {
         std::mem::take(&mut self.printer.output)
     }

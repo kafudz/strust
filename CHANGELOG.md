@@ -1,31 +1,32 @@
 # Changelog
 
+## Unreleased
+
+Rename from `strust` to `vexterm` — breaking; not drop-in compatible
+with `strust` packages/shims using the old names.
+
+- Binary renamed `strust` → `vexterm`; package `strust` → `vexterm`;
+  crate `strust` → `vexterm`.
+- `TERM` is now `vexterm-256color`; the `strust`/`strust-256color`
+  terminfo entries were removed. Shells exporting
+  `TERM=strust-256color` will get "unknown terminal type" until
+  updated (e.g. `export TERM=vexterm-256color`, or delete the export
+  and let vexterm set it).
+- Environment variables: `VEXTERM_*` only. The former `STRUST_*`
+  spellings are no longer read; rename them in shell configs
+  (`VEXTERM_FONT`, `VEXTERM_KEYMAP`, `VEXTERM_OSC52`, …).
+- Printer spool default is now `vexterm-printer.log` (was
+  `strust-printer.log`).
+- PKGBUILD: `conflicts`/`replaces` cover `strust` so existing
+  installs upgrade cleanly.
+
 ## 0.2.0
 
-Breaking rename from `st-rs` (see 0.1.0): this release is **not**
-drop-in compatible with packages/shims using the old names. Bump
-intentionally (minor, pre-1.0) rather than a patch/pkgrel change.
-
-- Binary renamed `st-rs` → `strust`; package `st-rs` → `strust`;
-  crate `st-rs` → `strust`. The PKGBUILD no longer provides/replaces/
-  conflicts `st-rs`, so existing `st-rs` installations do **not**
-  auto-upgrade — remove `st-rs` and install `strust` (or keep both;
-  they are independent packages).
-- `TERM` is now `strust-256color`; the `st-rs`/`st-rs-256color`
-  terminfo entries were removed. Shells exporting
-  `TERM=st-rs-256color` will get "unknown terminal type" until
-  updated (e.g. `export TERM=strust-256color`, or delete the export
-  and let strust set it).
-- Environment variables: `STRUST_*` only. The former `ST_RS_*` and
-  `ST_RUST_*` spellings are no longer read; rename them in shell
-  configs (`STRUST_FONT`, `STRUST_KEYMAP`, `STRUST_OSC52`, …).
-- Printer spool default is now `strust-printer.log` (was
-  `st-rs-printer.log`).
-- Renderer fixes: ghost cursor / stale sixel damage after overlay
-  moves; black bars on top/bottom after surface resize.
+Breaking rename from the original `st-rs` name (binary, package,
+`TERM`, and environment variables all changed; see git history).
 
 ## 0.1.0
 
-Initial tagged release (as `st-rs`): terminal emulator with winit/
-softbuffer rendering, PTY sessions, sixel, COLRv1 color fonts,
-DECRQSS, and the full test/fuzz/CI suite.
+Initial tagged release: terminal emulator with winit/softbuffer
+rendering, PTY sessions, sixel, COLRv1 color fonts, DECRQSS, and
+the full test/CI suite.

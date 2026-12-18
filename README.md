@@ -1,4 +1,4 @@
-# strust
+# vexterm
 
 A small Rust port of suckless `st` — winit/softbuffer window,
 portable-pty child processes, software rendering. This crate's own code
@@ -11,13 +11,13 @@ as any FFI-backed stack must.
 ```sh
 cargo build --release
 cargo test
-tic -sx -o "$HOME/.terminfo" strust.info   # terminfo for strust-256color
+tic -sx -o "$HOME/.terminfo" vexterm.info   # terminfo for vexterm-256color
 ```
 
 ## Usage
 
 ```
-strust [-aiv] [-c class] [-f font] [-g geometry] [-n name] [-o iofile]
+vexterm [-aiv] [-c class] [-f font] [-g geometry] [-n name] [-o iofile]
         [-t title] [-T title] [-w windowid] [[-e] command [args ...]]
 ```
 
@@ -29,9 +29,9 @@ for bold, Nerd/CJK/color-emoji fallbacks when installed), pastel theme on a
 parsing/metrics (`has_glyph`, advances, line metrics). Glyphs swash cannot
 rasterize (color/oversized outlines) render a visible `.notdef` substitute.
 
-Environment: `STRUST_FONT`, `STRUST_BOLD_FONT`, `STRUST_FALLBACK_FONTS`,
-`STRUST_CJK_FONT` / `STRUST_CJK_REGION`, `STRUST_COLOR_EMOJI_FONT`,
-`STRUST_OSC52` (`write`/`read-write`, off by default).
+Environment: `VEXTERM_FONT`, `VEXTERM_BOLD_FONT`, `VEXTERM_FALLBACK_FONTS`,
+`VEXTERM_CJK_FONT` / `VEXTERM_CJK_REGION`, `VEXTERM_COLOR_EMOJI_FONT`,
+`VEXTERM_OSC52` (`write`/`read-write`, off by default).
 
 Keys: copy/paste `Ctrl+Shift+C/V`, `Shift+Insert` / `Ctrl+Shift+Y` (PRIMARY),
 middle-click paste (PRIMARY), mouse select (double-click word, triple-click
@@ -40,10 +40,10 @@ scrollback, `Ctrl+Shift+PgUp/PgDn` zoom, `Ctrl+Shift+Home` reset zoom.
 
 Also supported: IRM insert mode (`CSI 4h`), DECSCNM reverse video
 (`CSI ?5h`), word delimiters (`config::WORD_DELIMITERS`,
-`STRUST_WORD_DELIMITERS`), key remaps (`STRUST_KEYMAP="F9=\e[20~;q=quit"`),
-DEC printer spooling (`CSI 5i` / `?5i` / `4i` → `STRUST_PRINTER_FILE`,
-default `$XDG_RUNTIME_DIR/strust-printer.log`, falling back to
-`/tmp/strust-printer.log`; opened `O_NOFOLLOW` with `0600` perms), window
+`VEXTERM_WORD_DELIMITERS`), key remaps (`VEXTERM_KEYMAP="F9=\e[20~;q=quit"`),
+DEC printer spooling (`CSI 5i` / `?5i` / `4i` → `VEXTERM_PRINTER_FILE`,
+default `$XDG_RUNTIME_DIR/vexterm-printer.log`, falling back to
+`/tmp/vexterm-printer.log`; opened `O_NOFOLLOW` with `0600` perms), window
 operations (`CSI …t` reports and
 resizes), DECRQSS status reports (`DCS $q … ST` for cursor style, SGR
 attributes, and scroll region), sixel images, simplified bidirectional text (unified RTL run

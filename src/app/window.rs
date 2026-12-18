@@ -3,7 +3,7 @@
 
 use super::*;
 
-impl StrustApp {
+impl VextermApp {
     pub(super) fn change_font_size(&mut self, delta: Option<f32>) {
         let current_size = self.renderer.font_size();
         let requested = delta.map_or(config::FONT_SIZE, |amount| current_size + amount);
@@ -11,7 +11,7 @@ impl StrustApp {
             Ok(false) => return,
             Ok(true) => {}
             Err(error) => {
-                eprintln!("strust: could not change font size: {error}");
+                eprintln!("vexterm: could not change font size: {error}");
                 return;
             }
         }
@@ -77,7 +77,7 @@ impl StrustApp {
         let mut buffer = match surface.buffer_mut() {
             Ok(buffer) => buffer,
             Err(error) => {
-                eprintln!("strust: could not acquire render buffer: {error}");
+                eprintln!("vexterm: could not acquire render buffer: {error}");
                 return;
             }
         };
@@ -112,7 +112,7 @@ impl StrustApp {
             // silently degrade. The session survives; the defect is filed
             // via this message (payload includes the panic location text).
             eprintln!(
-                "strust: PANIC in renderer (frame skipped, session kept alive): {}",
+                "vexterm: PANIC in renderer (frame skipped, session kept alive): {}",
                 panic_payload(&payload)
             );
         }
@@ -145,7 +145,7 @@ impl StrustApp {
             buffer.present()
         };
         if let Err(error) = presented {
-            eprintln!("strust: could not present frame: {error}");
+            eprintln!("vexterm: could not present frame: {error}");
         }
     }
 
@@ -220,7 +220,7 @@ impl StrustApp {
     }
 }
 
-impl ApplicationHandler<UiEvent> for StrustApp {
+impl ApplicationHandler<UiEvent> for VextermApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
             return;
@@ -248,7 +248,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(error) => {
-                eprintln!("strust: could not create window: {error}");
+                eprintln!("vexterm: could not create window: {error}");
                 event_loop.exit();
                 return;
             }
@@ -258,7 +258,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
         let mut surface = match Surface::new(&self.context, window.clone()) {
             Ok(surface) => surface,
             Err(error) => {
-                eprintln!("strust: could not create software surface: {error}");
+                eprintln!("vexterm: could not create software surface: {error}");
                 event_loop.exit();
                 return;
             }
@@ -269,7 +269,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
             (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
         {
             if let Err(error) = surface.resize(width, height) {
-                eprintln!("strust: could not size software surface: {error}");
+                eprintln!("vexterm: could not size software surface: {error}");
             }
         }
         self.sync_size(size.width, size.height);
@@ -303,7 +303,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
                         (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
                     {
                         if let Err(error) = surface.resize(width, height) {
-                            eprintln!("strust: surface resize failed: {error}");
+                            eprintln!("vexterm: surface resize failed: {error}");
                         }
                     }
                 }
@@ -458,11 +458,11 @@ impl ApplicationHandler<UiEvent> for StrustApp {
                     }));
                     if let Err(payload) = result {
                         eprintln!(
-                            "strust: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
+                            "vexterm: PANIC in parser on malformed output (session kept alive, state may be degraded): {}",
                             panic_payload(&payload)
                         );
                         self.alert_title(
-                            "strust: recovered from parser panic (see stderr)".to_owned(),
+                            "vexterm: recovered from parser panic (see stderr)".to_owned(),
                         );
                     }
                     self.send_responses();
@@ -577,7 +577,7 @@ impl ApplicationHandler<UiEvent> for StrustApp {
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
         self.pty.terminate();
         if let Some(message) = &self.exit_message {
-            eprintln!("strust: {message}");
+            eprintln!("vexterm: {message}");
         }
     }
 }

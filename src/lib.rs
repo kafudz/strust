@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-//! strust library target: terminal core, VT parser, renderer and app shell,
-//! used by the `strust` binary (`src/main.rs`).
+//! vexterm library target: terminal core, VT parser, renderer and app shell,
+//! used by the `vexterm` binary (`src/main.rs`).
 //!
 //! This crate forbids `unsafe` in its own code (`#![forbid(unsafe_code)]`);
 //! that guarantee covers only this crate — platform dependencies (winit,

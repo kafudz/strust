@@ -1,15 +1,15 @@
 # Maintainer: kafudz
-pkgname=strust
+pkgname=vexterm
 pkgver=0.2.0
 pkgrel=1
 # Pinned source commit (bump together with pkgver/pkgrel on release).
 _commit=ef36c384b834194704fca4a0cd444a6125d2ad04
 pkgdesc='Small, memory-safe terminal emulator in Rust, ported from suckless st'
 arch=('x86_64' 'aarch64')
-url='https://github.com/kafudz/strust'
+url='https://github.com/kafudz/vexterm'
 license=('MIT')
-conflicts=('st-rs')
-replaces=('st-rs')
+conflicts=('strust')
+replaces=('strust')
 depends=('gcc-libs' 'glibc' 'libxkbcommon' 'wayland' 'libx11' 'libxcb' 'ttf-dejavu')
 makedepends=('cargo' 'git' 'ncurses')
 optdepends=('ttf-jetbrains-mono-nerd: default primary font (JetBrainsMono Nerd Font Mono)'
@@ -49,16 +49,16 @@ check() {
 
 package() {
   cd "$pkgname"
-  install -Dm755 "target/release/strust" "$pkgdir/usr/bin/strust"
+  install -Dm755 "target/release/vexterm" "$pkgdir/usr/bin/vexterm"
 
-  # terminfo entries (strust, strust-256color)
+  # terminfo entries (vexterm, vexterm-256color)
   install -dm755 "$pkgdir/usr/share/terminfo"
-  tic -sx -o "$pkgdir/usr/share/terminfo" strust.info
+  tic -sx -o "$pkgdir/usr/share/terminfo" vexterm.info
 
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 
-  # Desktop entry and icon so application launchers detect strust.
-  install -Dm644 strust.desktop "$pkgdir/usr/share/applications/strust.desktop"
-  install -Dm644 icons/strust.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/strust.svg"
+  # Desktop entry and icon so application launchers detect vexterm.
+  install -Dm644 vexterm.desktop "$pkgdir/usr/share/applications/vexterm.desktop"
+  install -Dm644 icons/vexterm.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/vexterm.svg"
 }

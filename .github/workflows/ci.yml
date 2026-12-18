@@ -47,7 +47,7 @@ jobs:
       - run: cargo audit
 
 
-  # Smoke check: launch vttest inside strust under Xvfb and verify strust
+  # Smoke check: launch vttest inside vexterm under Xvfb and verify vexterm
   # stays alive with vttest running. Blocking, but only a liveness check -
   # vttest's visual tests need keypresses and a human, so this is not a
   # conformance pass.
@@ -62,11 +62,11 @@ jobs:
       - run: |
           Xvfb :99 &
           export DISPLAY=:99
-          ./target/release/strust -e vttest &
+          ./target/release/vexterm -e vttest &
           pid=$!
           sleep 10
           if ! kill -0 "$pid" 2>/dev/null; then
-            echo "strust exited early under vttest"
+            echo "vexterm exited early under vttest"
             exit 1
           fi
           kill "$pid" 2>/dev/null || true

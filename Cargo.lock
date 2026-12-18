@@ -1612,24 +1612,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
 
 [[package]]
-name = "strust"
-version = "0.2.0"
-dependencies = [
- "arboard",
- "fontdue",
- "libc",
- "portable-pty",
- "rustybuzz",
- "softbuffer",
- "swash",
- "ttf-parser",
- "unicode-segmentation",
- "unicode-width",
- "winit",
- "x11rb",
-]
-
-[[package]]
 name = "swash"
 version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1862,6 +1844,24 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vexterm"
+version = "0.2.0"
+dependencies = [
+ "arboard",
+ "fontdue",
+ "libc",
+ "portable-pty",
+ "rustybuzz",
+ "softbuffer",
+ "swash",
+ "ttf-parser",
+ "unicode-segmentation",
+ "unicode-width",
+ "winit",
+ "x11rb",
+]
 
 [[package]]
 name = "walkdir"

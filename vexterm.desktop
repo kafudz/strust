@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=strust
+Name=vexterm
 GenericName=Terminal Emulator
 Comment=A small, memory-safe terminal emulator ported from suckless st
-Exec=strust
-Icon=strust
+Exec=vexterm
+Icon=vexterm
 Terminal=false
 Categories=System;TerminalEmulator;
 Keywords=terminal;shell;console;prompt;
 StartupNotify=true
-StartupWMClass=strust
+StartupWMClass=vexterm
