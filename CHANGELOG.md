@@ -1,12 +1,18 @@
 # Changelog
 
+History note: this project was renamed twice — `st-rs` (0.1.x) →
+`strust` (0.1.1–0.2.0) → `vexterm` (0.3.0). Version numbers are
+continuous across the renames; tags `v0.1.0`/`v0.2.0`/`v0.3.0` exist
+on GitHub from those eras.
+
 ## 0.3.0
 
-Rename from `strust` to `vexterm` — breaking; not drop-in compatible
+Breaking rename from `strust` to `vexterm` — not drop-in compatible
 with `strust` packages/shims using the old names.
 
 - Binary renamed `strust` → `vexterm`; package `strust` → `vexterm`;
-  crate `strust` → `vexterm`.
+  crate `strust` → `vexterm`; GitHub repo `kafudz/strust` →
+  `kafudz/vexterm`.
 - `TERM` is now `vexterm-256color`; the `strust`/`strust-256color`
   terminfo entries were removed. Shells exporting
   `TERM=strust-256color` will get "unknown terminal type" until
@@ -20,13 +26,42 @@ with `strust` packages/shims using the old names.
 - PKGBUILD: `conflicts`/`replaces` cover `strust` so existing
   installs upgrade cleanly.
 
+## Since 0.2.0 (strust era)
+
+- Renderer: fixed ghost cursor / stale sixel damage after the
+  cursor or an image moved (previous-frame overlay bands are now
+  re-damaged; overlapping bands merged).
+- Renderer: fixed black bars on top/bottom after surface resize
+  (full-frame damage on size change; X11 window background now
+  matches the palette-aware frame fill). Slack-pixel test coverage
+  for grow and shrink.
+- Terminal: fixed cursor corruption on resize when the cursor sat
+  on a blank row below the text (kept window now ends at
+  `max(last content row, cursor row)`); added a deterministic
+  seeded resize-roundtrip property test (300 cases).
+- Alert titles: transient alerts no longer clobber the child's
+  stored title; expiry restores the child's current title.
+- Glyphs: swash-missing glyphs render a visible `.notdef`
+  substitute instead of silently blanking.
+- Repaints present with damage bands (`present_with_damage`,
+  full-present fallback) instead of always uploading full frames.
+- DECRQSS (`DCS $q … ST`) status reports — cursor style, SGR
+  attributes, scroll region — with bounded payload handling;
+  (long-standing feature, now documented in the README).
+
 ## 0.2.0
 
 Breaking rename from the original `st-rs` name (binary, package,
 `TERM`, and environment variables all changed; see git history).
+Version bumped `0.1.1` → `0.2.0` for the rename.
+
+## 0.1.1
+
+Last `st-rs`-named release: terminal emulator (winit/softbuffer,
+PTY sessions, sixel, COLRv1 color fonts via bounded painter,
+DECRQSS) with the full test/CI suite. The `strust` rename shipped
+as `0.1.1` in-tree before the `0.2.0` bump above.
 
 ## 0.1.0
 
-Initial tagged release: terminal emulator with winit/softbuffer
-rendering, PTY sessions, sixel, COLRv1 color fonts, DECRQSS, and
-the full test/CI suite.
+Initial tagged release (as `st-rs`).

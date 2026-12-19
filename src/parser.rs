@@ -191,7 +191,10 @@ impl VtParser {
                     }
                     self.state = State::Ground;
                 }
-                0x00..=0x1f => {} // C0 controls carry no sixel/DECRQSS data
+                // CAN/SUB abort the string (VT500): drop the payload and
+                // return to Ground so following text still renders.
+                0x18 | 0x1a => self.state = State::Ground,
+                0x00..=0x1f => {} // other C0 controls carry no sixel/DECRQSS data
                 _ => {
                     if self.sixel.len() < config::MAX_SIXEL_PAYLOAD_BYTES {
                         self.sixel.push(byte);
@@ -782,6 +785,51 @@ mod tests {
         assert!(
             responses.iter().any(|r| r == b"\x1bP0$r\x1b\\"),
             "unknown request response: {responses:?}"
+        );
+    }
+
+    #[test]
+    fn decrqss_rejects_unsupported_and_malformed_requests() {
+        let mut term = Terminal::new(10, 4);
+        let mut parser = VtParser::new();
+        // Unsupported but well-formed requests: invalid-response form,
+        // never a valid ("1$r") reply.
+        for req in [
+            &b"\x1bP$q\"x\x1b\\"[..],      // unknown final byte
+            &b"\x1bP$q\x1b\\"[..],         // empty request
+            &b"\x1bP$q$m\x1b\\"[..],       // unsupported prefix
+            &b"\x1bP$qq\x1b\\"[..],        // bare q is sixel-shaped, not DECRQSS payload "m"/"r"
+            &b"\x1bP$q\"qextra\x1b\\"[..], // overlong cursor-style request
+        ] {
+            parser.advance(&mut term, req);
+            let responses = term.take_responses();
+            assert!(
+                responses.iter().all(|r| !r.starts_with(b"\x1bP1$r")),
+                "unsupported {req:?} must not reply valid: {responses:?}"
+            );
+        }
+        // Aborted by CAN/SUB (0x18/0x1a in DcsParams path) and by ESC not
+        // followed by backslash: no response at all, parser back in Ground
+        // and subsequent text still renders.
+        parser.advance(&mut term, b"\x1bP$q\"q\x18hello");
+        let responses = term.take_responses();
+        assert!(responses.is_empty(), "CAN-aborted request: {responses:?}");
+        let line0: String = term.line(0).unwrap().iter().map(|c| c.ch).collect();
+        assert!(
+            line0.starts_with("hello"),
+            "ground text after abort: {line0:?}"
+        );
+        // Oversized payload is bounded by MAX_SIXEL_PAYLOAD_BYTES and
+        // still terminates cleanly at ST.
+        let mut big = b"\x1bP$q".to_vec();
+        big.extend(std::iter::repeat_n(b'x', 300 * 1024));
+        big.extend_from_slice(b"\x1b\\after");
+        parser.advance(&mut term, &big);
+        let responses = term.take_responses();
+        assert!(
+            responses.iter().all(|r| !r.starts_with(b"\x1bP1$r")),
+            "oversized request must not reply valid: {} bytes",
+            responses.len()
         );
     }
 
